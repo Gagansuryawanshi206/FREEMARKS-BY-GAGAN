@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NOTSS BY GAGAN SURYAWANSHI — Share • Learn • Excel</title>
+  <link rel="icon" type="image/svg+xml" href="assets/unishare-logo.svg" />
+  <meta name="description" content="NOTSS BY GAGAN SURYAWANSHI: Clean student portal for LNCT Cyber Security (RGPV 3rd Sem) to upload, browse, bookmark, and view assignments and practical PDFs." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+
+  <!-- ==================== SCREEN 1: SIGN-IN / WELCOME ==================== -->
+  <section id="loginView" class="auth-page hidden">
+    <div class="auth-grid animate-page-in">
+      <!-- Left Navy Showcase -->
+      <div class="auth-showcase">
+        <div class="flex items-center gap-3">
+          <img src="assets/unishare-logo.svg" alt="UniShare logo" class="brand-mark-lg" />
+          <div>
+            <div id="loginBrandTitle" class="text-xl font-bold" style="color:#FFFFFF;">NOTSS BY GAGAN SURYAWANSHI</div>
+            <div id="loginBrandAuthor" class="text-xs" style="color:#BFDBFE;">Share • Learn • Excel</div>
+          </div>
+        </div>
+
+        <div class="stack-4">
+          <span id="loginBadgeTagline" class="auth-eyebrow">LNCT • Cyber Security • RGPV 3rd Sem</span>
+          <h1 id="loginHeadline" class="auth-headline">
+            Together We Learn Better!
+          </h1>
+          <p class="auth-lead">
+            Upload solved assignments, explore classmates' notes and practical PDFs, bookmark important files, and track every deadline in one bright, organized hub.
+          </p>
+          <div class="auth-feature-pills" aria-hidden="true">
+            <span class="auth-feature-pill">Subject PDFs</span>
+            <span class="auth-feature-pill">Practical Records</span>
+            <span class="auth-feature-pill">Exam Schedule</span>
+          </div>
+        </div>
+
+        <svg class="auth-showcase-wave" viewBox="0 0 540 180" fill="none" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 78C110 38 220 124 345 84C425 58 492 38 540 24V180H0V78Z" fill="#1E3A8A" fill-opacity="0.32"/>
+          <path d="M0 122C130 92 260 156 410 112C468 95 508 82 540 72V180H0V122Z" fill="#2563EB" fill-opacity="0.22"/>
+        </svg>
+
+        <div class="auth-preview-stack" aria-hidden="true">
+          <div class="auth-preview-row">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="file-type-chip file-type-pdf">PDF</span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold truncate">Data Structures Assignment</div>
+                <div class="text-xs text-muted">CY303 • Shared by Riya Verma • 980 KB</div>
+              </div>
+            </div>
+            <span class="ui-badge ui-badge-success">Viewable</span>
+          </div>
+          <div class="auth-preview-row">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="file-type-chip file-type-doc">DOCX</span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold truncate">Cyber Security Notes</div>
+                <div class="text-xs text-muted">CY302 • Shared by Aarav Deshmukh • 1.4 MB</div>
+              </div>
+            </div>
+            <span class="ui-badge ui-badge-primary">18 helpful</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Sign-in Card -->
+      <div class="auth-card stack-5">
+        <div class="flex items-center gap-3">
+          <img src="assets/unishare-logo.svg" alt="UniShare logo" class="brand-mark-sm topbar-mobile-brand" />
+          <div class="topbar-mobile-brand flex-col">
+            <div id="loginMobileTitle" class="text-base font-bold">NOTSS BY GAGAN SURYAWANSHI</div>
+            <div id="loginMobileAuthor" class="text-xs text-muted">Share • Learn • Excel</div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-2xl font-bold">Welcome back</h2>
+          <p class="text-sm text-muted mt-1">
+            Sign in with your Name &amp; Enrollment No. to access your class portal.
+          </p>
+        </div>
+
+        <form id="loginForm" class="stack-4">
+          <div class="ui-field">
+            <span class="ui-label">Account Role</span>
+            <input id="loginRoleSelect" type="hidden" value="student" />
+            <div class="auth-role-tabs" role="tablist" aria-label="Account role">
+              <button type="button" data-login-role="student" class="auth-role-tab is-active" role="tab" aria-selected="true">Student</button>
+              <button type="button" data-login-role="cr" class="auth-role-tab" role="tab" aria-selected="false">Admin / CR</button>
+            </div>
+          </div>
+
+          <div id="loginStudentFields" class="stack-4">
+            <div class="ui-field">
+              <label for="loginNameInput" class="ui-label">Full Name <span style="color:var(--color-danger);">*</span></label>
+              <div class="input-icon-wrap">
+                <span id="loginNameIcon" class="input-icon-lead"></span>
+                <input id="loginNameInput" type="text" class="ui-input input-with-lead" placeholder="e.g. Gagan Suryawanshi" required />
+              </div>
+            </div>
+
+            <div class="ui-field">
+              <label for="loginRollInput" class="ui-label">Roll / Enrollment No. <span style="color:var(--color-danger);">*</span></label>
+              <div class="input-icon-wrap">
+                <span id="loginRollIcon" class="input-icon-lead"></span>
+                <input id="loginRollInput" type="text" class="ui-input input-with-lead font-mono" placeholder="e.g. 0103CY241001" required />
+              </div>
+            </div>
+          </div>
+
+          <div id="loginAdminPassWrap" class="ui-field hidden">
+            <label for="loginAdminPassword" class="ui-label">Admin Password <span style="color:var(--color-danger);">*</span></label>
+            <div class="input-icon-wrap">
+              <span id="loginPassIcon" class="input-icon-lead"></span>
+              <input id="loginAdminPassword" type="password" class="ui-input input-with-lead font-mono" placeholder="Enter admin password" autocomplete="current-password" />
+            </div>
+          </div>
+
+          <button type="submit" id="btnSignIn" class="ui-btn ui-btn-primary w-full">
+            <span>Sign In</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="app-shell">
+    <div id="mobileSidebarBackdrop" class="mobile-sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Deep Navy Left Sidebar -->
+    <aside id="desktopSidebar" class="sidebar">
+      <div class="sidebar-top">
+        <a href="#home" data-nav="home" class="sidebar-brand">
+          <img src="assets/unishare-logo.svg" alt="UniShare logo" class="brand-mark-lg" />
+          <div class="sidebar-label">
+            <div id="sidebarBrandTitle" class="sidebar-brand-title">NOTSS BY GAGAN SURYAWANSHI</div>
+            <div id="sidebarBrandAuthor" class="sidebar-brand-sub">Share • Learn • Excel</div>
+          </div>
+        </a>
+        <button id="btnCollapseSidebar" type="button" class="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon sidebar-collapse-btn" aria-label="Collapse sidebar">
+          <span id="collapseIconWrap"></span>
+        </button>
+      </div>
+
+      <nav id="sidebarNav" class="sidebar-scroll" aria-label="Main navigation">
+        <!-- Populated by app.js -->
+      </nav>
+
+      <!-- Organic Navy Wave Accent -->
+      <svg class="sidebar-wave-bg" viewBox="0 0 246 260" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 95C52 60 112 128 176 92C212 72 232 58 246 48V260H0V95Z" fill="#132563" fill-opacity="0.52"/>
+        <path d="M0 148C68 118 124 180 198 140C224 126 238 116 246 110V260H0V148Z" fill="#1A3280" fill-opacity="0.45"/>
+      </svg>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-label sidebar-tagline-art">
+          <div class="sidebar-tagline-script">Together<br />We Learn Better!</div>
+          <svg class="sidebar-swoosh-svg" viewBox="0 0 112 14" fill="none" aria-hidden="true">
+            <path d="M6 10.5C34 2.5 76 1.5 106 8.5" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <svg class="sidebar-cap-watermark" viewBox="0 0 64 42" fill="none" aria-hidden="true">
+            <path d="M32 4L58 16L32 28L6 16L32 4Z" stroke="#60A5FA" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M18 22V32C18 32 24 37 32 37C40 37 46 32 46 32V22" stroke="#60A5FA" stroke-width="2" stroke-linecap="round"/>
+            <path d="M54 18V30" stroke="#60A5FA" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Content Column -->
+    <div class="main-col">
+      <!-- Clean White Sticky Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btnMobileMenu" class="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon topbar-mobile-brand" aria-label="Open menu">
+            <span id="mobileMenuIcon" class="inline-flex"></span>
+          </button>
+          <img src="assets/unishare-logo.svg" alt="UniShare logo" class="brand-mark-sm topbar-mobile-brand" />
+          <div class="min-w-0">
+            <div id="topBarTitle" class="topbar-title truncate">Dashboard</div>
+          </div>
+        </div>
+
+        <!-- Rounded Pill Global Search -->
+        <div class="topbar-search">
+          <span id="topSearchIcon" class="topbar-search-icon"></span>
+          <input id="globalSearchInput" type="search" class="topbar-search-input" placeholder="Search assignments by subject or keyword..." aria-label="Search assignments by subject or keyword" />
+          <button type="button" id="btnCommandPalette" class="kbd-hint" title="Quick Jump (Ctrl+K)">Ctrl K</button>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="btnMobileSearch" class="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon topbar-mobile-search" aria-label="Search">
+            <span id="mobileSearchIcon" class="inline-flex"></span>
+          </button>
+          <button type="button" id="btnTopUpload" class="hidden" aria-hidden="true">
+            <span id="topUploadIcon"></span>
+            <span class="topbar-upload-label">Upload</span>
+          </button>
+
+          <button type="button" id="btnTopBell" class="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon topbar-bell-btn" aria-label="Upcoming notifications" title="Upcoming Deadlines">
+            <span id="topBellIcon" class="inline-flex"></span>
+            <span id="topBellBadge" class="bell-badge hidden">0</span>
+          </button>
+
+          <button type="button" id="btnTopTheme" class="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" aria-label="Toggle dark mode" title="Toggle theme">
+            <span id="topThemeIcon" class="inline-flex"></span>
+          </button>
+
+          <button type="button" id="btnTopProfile" class="topbar-avatar-btn" aria-label="Open profile">
+            <span id="topAvatarInitials" class="avatar-chip" style="background:#2563EB;color:#FFFFFF;">G</span>
+            <span class="topbar-avatar-meta">
+              <span id="topProfileName" class="topbar-avatar-name truncate">Gagan Suryawanshi</span>
+              <span id="topProfileSub" class="topbar-avatar-sub truncate">B.Tech CY • Sem 3</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Screen Container -->
+      <main id="mainContent" class="main-content">
+        <section id="view-home" class="hidden stack-5 animate-page-in"></section>
+        <section id="view-feed" class="hidden stack-5 animate-page-in"></section>
+        <section id="view-assignments" class="hidden stack-5 animate-page-in"></section>
+        <section id="view-detail" class="hidden stack-5 animate-page-in"></section>
+        <section id="view-practicals" class="hidden stack-5 animate-page-in"></section>
+        <section id="view-exams" class="hidden stack-5 animate-page-in"></section>
+        <section id="view-cr" class="hidden stack-5 animate-page-in"></section>
+        <section id="view-admin" class="hidden stack-5 animate-page-in"></section>
+        <section id="view-profile" class="hidden stack-5 animate-page-in"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Dock -->
+  <nav id="mobileBottomNav" class="mobile-dock" aria-label="Mobile navigation">
+    <div id="mobileNavInner" class="mobile-dock-inner">
+      <!-- Populated by app.js -->
+    </div>
+  </nav>
+
+  <!-- Hidden File Input -->
+  <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+
+  <!-- Reusable UI Component Library -->
+  <script src="components/ui/Icon.js"></script>
+  <script src="components/ui/Button.js"></script>
+  <script src="components/ui/Input.js"></script>
+  <script src="components/ui/Card.js"></script>
+  <script src="components/ui/Badge.js"></script>
+  <script src="components/ui/ProgressRing.js"></script>
+  <script src="components/ui/Modal.js"></script>
+  <script src="components/ui/Toast.js"></script>
+  <script src="components/ui/Skeleton.js"></script>
+  <script src="components/ui/EmptyState.js"></script>
+  <script src="components/ui/FileDropzone.js"></script>
+
+  <!-- Data & Application Logic -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
