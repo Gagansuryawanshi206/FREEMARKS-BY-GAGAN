@@ -1,0 +1,80 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1311 >>
+stream
+BT
+/F2 15 Tf
+50 775 Td
+(LNCT - Department of CSE \(Cyber Security\) | RGPV 3rd Sem) Tj
+/F2 12 Tf
+0 -24 Td
+(CY305: OOP & Methodology - Assignment 01 \(Unit 1, 2 & 3\)) Tj
+/F1 10 Tf
+0 -18 Td
+(Due Date: 18 Dec 2026 | Max Marks: 10 | Faculty: Prof. Pooja Saxena) Tj
+0 -14 Td
+(---------------------------------------------------------------------------------------) Tj
+/F1 11 Tf
+0 -24 Td
+(Instructions: Attempt all questions neatly on A4 assignment sheets. Submit before due date.) Tj
+0 -14 Td
+0 -18 Td
+(Q1. Differentiate between Procedure-Oriented Programming and Object-Oriented) Tj
+0 -18 Td
+(   Programming with 6 key points.) Tj
+0 -8 Td
+0 -18 Td
+(Q2. Explain Encapsulation, Data Abstraction, Inheritance, and Polymorphism with) Tj
+0 -18 Td
+(   C++/Java code snippets.) Tj
+0 -8 Td
+0 -18 Td
+(Q3. What are Constructors and Destructors? Explain Copy Constructor and) Tj
+0 -18 Td
+(   Constructor Overloading.) Tj
+0 -8 Td
+0 -18 Td
+(Q4. Explain Compile-time vs Run-time Polymorphism using Function Overloading and) Tj
+0 -18 Td
+(   Virtual Functions.) Tj
+0 -8 Td
+0 -18 Td
+(Q5. Write a program demonstrating Exception Handling \(try, catch, throw\) for) Tj
+0 -18 Td
+(   division-by-zero and invalid input.) Tj
+0 -8 Td
+0 -26 Td
+/F1 9 Tf
+(Generated for LNCT Ke Assignment | B.Tech Cyber Security - RGPV 3rd Semester) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000001613 00000 n 
+0000001683 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1758
+%%EOF

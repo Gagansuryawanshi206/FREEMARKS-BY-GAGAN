@@ -1,0 +1,80 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1312 >>
+stream
+BT
+/F2 15 Tf
+50 775 Td
+(LNCT - Department of CSE \(Cyber Security\) | RGPV 3rd Sem) Tj
+/F2 12 Tf
+0 -24 Td
+(CY302: Fundamentals of Cryptography - Assignment 01 \(Unit 1 & 2\)) Tj
+/F1 10 Tf
+0 -18 Td
+(Due Date: 11 Dec 2026 | Max Marks: 10 | Faculty: Prof. Rajesh Verma) Tj
+0 -14 Td
+(---------------------------------------------------------------------------------------) Tj
+/F1 11 Tf
+0 -24 Td
+(Instructions: Attempt all questions neatly on A4 assignment sheets. Submit before due date.) Tj
+0 -14 Td
+0 -18 Td
+(Q1. Define Perfect Secrecy \(Shannon's definition\) and prove why One-Time Pad) Tj
+0 -18 Td
+(   \(OTP\) achieves it.) Tj
+0 -8 Td
+0 -18 Td
+(Q2. Compare ECB, CBC, CTR, and GCM modes of operation for block ciphers with) Tj
+0 -18 Td
+(   security trade-offs.) Tj
+0 -8 Td
+0 -18 Td
+(Q3. Explain the working of AES-128 round transformations \(SubBytes, ShiftRows,) Tj
+0 -18 Td
+(   MixColumns, AddRoundKey\).) Tj
+0 -8 Td
+0 -18 Td
+(Q4. What is a Pseudorandom Generator \(PRG\)? State the security game for semantic) Tj
+0 -18 Td
+(   security \(IND-CPA\).) Tj
+0 -8 Td
+0 -18 Td
+(Q5. Explain Message Authentication Codes \(MAC\) and why CBC-MAC is secure only for) Tj
+0 -18 Td
+(   fixed-length messages.) Tj
+0 -8 Td
+0 -26 Td
+/F1 9 Tf
+(Generated for LNCT Ke Assignment | B.Tech Cyber Security - RGPV 3rd Semester) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000001614 00000 n 
+0000001684 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1759
+%%EOF

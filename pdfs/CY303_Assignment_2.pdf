@@ -1,0 +1,80 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1294 >>
+stream
+BT
+/F2 15 Tf
+50 775 Td
+(LNCT - Department of CSE \(Cyber Security\) | RGPV 3rd Sem) Tj
+/F2 12 Tf
+0 -24 Td
+(CY303: Data Structures - Assignment 02 \(Unit 3 & 4\)) Tj
+/F1 10 Tf
+0 -18 Td
+(Due Date: 22 Dec 2026 | Max Marks: 10 | Faculty: Prof. Neha Tiwari) Tj
+0 -14 Td
+(---------------------------------------------------------------------------------------) Tj
+/F1 11 Tf
+0 -24 Td
+(Instructions: Attempt all questions neatly on A4 assignment sheets. Submit before due date.) Tj
+0 -14 Td
+0 -18 Td
+(Q1. Construct a Binary Search Tree for keys: 45, 15, 79, 90, 10, 55, 12, 20, 50) Tj
+0 -18 Td
+(   and write Inorder/Postorder traversals.) Tj
+0 -8 Td
+0 -18 Td
+(Q2. Explain LL, RR, LR, and RL rotations in AVL trees with one numerical example) Tj
+0 -18 Td
+(   each.) Tj
+0 -8 Td
+0 -18 Td
+(Q3. Differentiate between BFS and DFS graph traversals with adjacency list) Tj
+0 -18 Td
+(   representation and complexity.) Tj
+0 -8 Td
+0 -18 Td
+(Q4. Trace Dijkstra's Shortest Path algorithm on a weighted directed graph of 5) Tj
+0 -18 Td
+(   vertices.) Tj
+0 -8 Td
+0 -18 Td
+(Q5. Explain Hashing collision resolution techniques: Linear Probing, Quadratic) Tj
+0 -18 Td
+(   Probing, and Separate Chaining.) Tj
+0 -8 Td
+0 -26 Td
+/F1 9 Tf
+(Generated for LNCT Ke Assignment | B.Tech Cyber Security - RGPV 3rd Semester) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000001596 00000 n 
+0000001666 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1741
+%%EOF

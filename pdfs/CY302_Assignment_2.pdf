@@ -1,0 +1,80 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1343 >>
+stream
+BT
+/F2 15 Tf
+50 775 Td
+(LNCT - Department of CSE \(Cyber Security\) | RGPV 3rd Sem) Tj
+/F2 12 Tf
+0 -24 Td
+(CY302: Fundamentals of Cryptography - Assignment 02 \(Unit 3 & 4\)) Tj
+/F1 10 Tf
+0 -18 Td
+(Due Date: 19 Dec 2026 | Max Marks: 10 | Faculty: Prof. Rajesh Verma) Tj
+0 -14 Td
+(---------------------------------------------------------------------------------------) Tj
+/F1 11 Tf
+0 -24 Td
+(Instructions: Attempt all questions neatly on A4 assignment sheets. Submit before due date.) Tj
+0 -14 Td
+0 -18 Td
+(Q1. Explain the Merkle-Damgard construction and how SHA-256 resists) Tj
+0 -18 Td
+(   length-extension or collision attacks.) Tj
+0 -8 Td
+0 -18 Td
+(Q2. State and prove the Birthday Paradox bound for finding hash collisions in an) Tj
+0 -18 Td
+(   n-bit hash function.) Tj
+0 -8 Td
+0 -18 Td
+(Q3. Describe the Diffie-Hellman Key Exchange protocol and show how a) Tj
+0 -18 Td
+(   Man-in-the-Middle attack occurs without auth.) Tj
+0 -8 Td
+0 -18 Td
+(Q4. Compare RSA and Elliptic Curve Cryptography \(ECC\) in terms of key size,) Tj
+0 -18 Td
+(   performance, and hardness assumptions.) Tj
+0 -8 Td
+0 -18 Td
+(Q5. Explain Authenticated Encryption \(AEAD\) and why Encrypt-then-MAC is preferred) Tj
+0 -18 Td
+(   over MAC-then-Encrypt.) Tj
+0 -8 Td
+0 -26 Td
+/F1 9 Tf
+(Generated for LNCT Ke Assignment | B.Tech Cyber Security - RGPV 3rd Semester) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000001645 00000 n 
+0000001715 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1790
+%%EOF
