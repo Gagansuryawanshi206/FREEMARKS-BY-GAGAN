@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,7 +9,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
 
   <script src="theme.js"></script>
   <link rel="stylesheet" href="theme.css" />
@@ -18,25 +18,50 @@
 
   <!-- ==================== SCREEN 1: SIGN-IN / WELCOME ==================== -->
   <section id="loginView" class="auth-page hidden">
-    <div class="auth-single-wrap animate-page-in">
-      <div class="auth-card stack-5">
-        <div class="flex items-center gap-3">
-          <img src="assets/unishare-logo.svg" alt="FreeMarks logo" class="brand-mark-lg" />
-          <div class="min-w-0">
-            <div id="loginBrandTitle" class="brand-inline-title">
-              <span class="brand-name-bold">FreeMarks</span>
-              <span class="brand-author-inline">by Gagan.S</span>
-            </div>
-            <div id="loginBrandTagline" class="brand-tagline">Share • Learn • Excel</div>
+    <!-- Fixed 3-Layer Calm Animated Background (Aurora Glow + Word Storm + Radial Fade) -->
+    <div id="word-tunnel-layer" aria-hidden="true" class="tunnel-layer tunnel-bg">
+      <div id="aurora-parallax" class="aurora-parallax">
+        <div class="aurora-blob aurora-blob-blue"></div>
+        <div class="aurora-blob aurora-blob-violet"></div>
+        <div class="aurora-blob aurora-blob-teal"></div>
+        <div class="tunnel-grid"></div>
+        <div class="tunnel-ring tunnel-ring-1"></div>
+        <div class="tunnel-ring tunnel-ring-2"></div>
+        <div class="tunnel-ring tunnel-ring-3"></div>
+      </div>
+      <canvas id="word-tunnel-canvas" class="tunnel-canvas"></canvas>
+      <div class="tunnel-radial"></div>
+    </div>
+
+    <div class="auth-theme-corner">
+      <button id="btnLoginTheme" type="button" class="auth-theme-toggle" aria-label="Toggle Light or Dark theme" title="Toggle theme">
+        <span id="loginThemeIcon"></span>
+      </button>
+    </div>
+
+    <div class="auth-studio-shell animate-page-in">
+      <!-- Top Brand Lockup Above Studio Card -->
+      <div class="auth-brand-top">
+        <div class="auth-brand-row">
+          <div class="auth-brand-badge">
+            <img src="assets/unishare-logo.svg" alt="FreeMarks logo" />
+          </div>
+          <div id="loginBrandTitle" class="brand-inline-title">
+            <span class="brand-name-bold">FreeMarks</span>
+            <span class="brand-author-inline">by Gagan.S</span>
           </div>
         </div>
+        <p id="loginBrandTagline" class="auth-brand-tagline">Share • Learn • Excel</p>
+      </div>
 
-        <div>
-          <h2 class="text-2xl font-bold">Welcome back</h2>
-          <p class="text-sm text-muted mt-1">
-            Sign in with your Name &amp; Enrollment No. to access your study portal.
-          </p>
-        </div>
+      <div class="auth-single-wrap">
+        <div class="auth-card stack-5">
+          <div>
+            <h2 class="text-2xl font-bold">Welcome back</h2>
+            <p class="text-sm text-muted mt-1">
+              Sign in with your Name &amp; Enrollment No. to access your study portal.
+            </p>
+          </div>
 
         <form id="loginForm" class="stack-4">
           <div class="ui-field">
@@ -78,6 +103,7 @@
             <span>Sign In</span>
           </button>
         </form>
+        </div>
       </div>
     </div>
   </section>
@@ -227,6 +253,7 @@
 
   <!-- Data & Application Logic -->
   <script src="data.js"></script>
+  <script src="login-bg.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
