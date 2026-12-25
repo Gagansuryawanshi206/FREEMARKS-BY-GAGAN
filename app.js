@@ -15,7 +15,9 @@
     SITE_CONFIG: "freemarks_site_config_v2",
     SUBJECTS: "lnct_cy3_subjects_v1",
     EXAMS: "lnct_cy3_exams_v1",
-    UPLOAD_PERMS: "lnct_cy3_upload_perms_v1"
+    UPLOAD_PERMS: "lnct_cy3_upload_perms_v1",
+    GH_SYNC: "freemarks_gh_sync_v1",
+    DATA_VERSION: "freemarks_data_version_v1"
   };
 
   const IDB_NAME = "lnct_cy3_pdfs_db";
@@ -266,6 +268,11 @@
     state.sidebarCollapsed = localStorage.getItem(KEYS.SIDEBAR_COLLAPSED) === "true";
     const savedTheme = localStorage.getItem(KEYS.THEME) || "dark";
     applyTheme(savedTheme);
+
+    const bundledVer = window.LNCT_DATA?.dataVersion || "";
+    if (bundledVer && localStorage.getItem(KEYS.DATA_VERSION) !== bundledVer) {
+      applyRemoteDataSnapshot(window.LNCT_DATA, { skipRender: true });
+    }
     applySiteConfigToDom();
   }
 
@@ -1910,7 +1917,7 @@
       <div class="page-header">
         <div>
           <h1 class="page-title">CR Console</h1>
-          <p class="page-subtitle">Manage assignments, practical records, shared student uploads, and exports.</p>
+          <p class="page-subtitle">Manage assignments, practical records, shared student uploads, and live GitHub sync.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           ${window.UI.Button({
@@ -1920,6 +1927,13 @@
             icon: "plus",
             attrs: isPracTab ? 'data-action="open-add-practical"' : isUploadsTab ? 'data-action="open-upload-modal"' : 'data-action="open-add-modal"'
           })}
+          ${isCR() ? window.UI.Button({
+            label: isGhAutoSyncReady() ? "GitHub Sync: On" : "Connect GitHub Sync",
+            variant: isGhAutoSyncReady() ? "success-soft" : "secondary",
+            size: "sm",
+            icon: isGhAutoSyncReady() ? "check-circle-2" : "upload-cloud",
+            attrs: 'data-action="open-gh-sync"'
+          }) : ""}
           ${window.UI.Button({ label: "Export data.js", variant: "secondary", size: "sm", icon: "download", attrs: 'data-action="export-data"' })}
           ${window.UI.Button({ label: "Import JSON", variant: "ghost", size: "sm", icon: "upload", attrs: 'data-action="import-json"' })}
         </div>
@@ -1943,11 +1957,13 @@
         state.uploadPerms.allowStudents = e.target.checked;
         saveUploadPerms();
         window.UI.Toast.success(e.target.checked ? "Student uploads enabled" : "Student uploads paused");
+        maybeSyncDataOnlyToGitHub("Update upload permissions");
       });
       document.getElementById("permAllowPracticals")?.addEventListener("change", (e) => {
         state.uploadPerms.allowPracticalUpload = e.target.checked;
         saveUploadPerms();
         window.UI.Toast.success(e.target.checked ? "Practical PDF uploads allowed" : "Practical uploads restricted to CR/Admin");
+        maybeSyncDataOnlyToGitHub("Update practical upload permissions");
       });
       document.getElementById("crBlockUserForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -1962,6 +1978,7 @@
         saveUploadPerms();
         window.UI.Toast.success(`Restricted uploads for ${val}`);
         renderCRDashboard();
+        maybeSyncDataOnlyToGitHub(`Restrict uploads for ${val}`);
       });
     }
   }
@@ -2353,8 +2370,26 @@
         </div>
       `;
     } else {
+      const ghCfg = getGhSyncConfig();
+      const ghReady = isGhAutoSyncReady();
       panel = `
         <div class="stack-5">
+          <div class="ui-card p-6 stack-4">
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="admin-section-title">GitHub Live Auto-Sync</h2>
+                  ${window.UI.Badge({ label: ghReady ? "Connected" : "Not connected", tone: ghReady ? "success" : "warning", dot: true })}
+                </div>
+                <p class="admin-section-desc">Automatically upload PDFs to <code>pdfs/</code> and update <code>data.js</code> on <strong>${esc(ghCfg.owner)}/${esc(ghCfg.repo)}</strong> (${esc(ghCfg.branch)}) whenever Admin uploads, edits, or deletes.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                ${window.UI.Button({ label: ghReady ? "Configure Token" : "Connect GitHub", variant: ghReady ? "secondary" : "primary", size: "sm", icon: "upload-cloud", attrs: 'data-action="open-gh-sync"' })}
+                ${ghReady ? window.UI.Button({ label: "Push All to GitHub Now", variant: "primary", size: "sm", icon: "send", attrs: 'data-action="gh-sync-now"' }) : ""}
+              </div>
+            </div>
+          </div>
+
           <div class="ui-card p-6 stack-4">
             <div>
               <h2 class="admin-section-title">Publish Updates &amp; Full Backup</h2>
@@ -2443,6 +2478,7 @@
       saveSiteConfig();
       window.UI.Toast.success("Website settings saved!");
       renderChrome();
+      maybeSyncDataOnlyToGitHub("Update website branding & settings");
     });
 
     document.getElementById("adminAddSubjectForm")?.addEventListener("submit", (e) => {
@@ -2461,6 +2497,7 @@
       applySiteConfigToDom();
       window.UI.Toast.success(`Added subject ${code}`);
       renderAdminEditor();
+      maybeSyncDataOnlyToGitHub(`Add subject ${code}`);
     });
 
     el.querySelectorAll("[data-edit-subject]").forEach((form) => {
@@ -2477,6 +2514,7 @@
         saveSubjects();
         applySiteConfigToDom();
         window.UI.Toast.success(`Updated ${code}`);
+        maybeSyncDataOnlyToGitHub(`Update subject ${code}`);
       });
     });
   }
@@ -2688,7 +2726,27 @@
       }
 
       modal.close();
-      window.UI.Toast.success("Published! Classmates can now view it.");
+      if (isCR() && isGhAutoSyncReady()) {
+        if (selectedFile) {
+          window.UI.Toast.info("Saved locally — uploading file to GitHub...");
+          maybeSyncFileAndDataToGitHub({
+            file: selectedFile,
+            prefix: `${newSub.subjectCode}_${id}`,
+            commitMsg: `Upload ${newSub.title} (${fileName})`,
+            onRepoPath: (repoPath) => {
+              state.sharedSubmissions = state.sharedSubmissions.map((s) =>
+                s.id === id ? { ...s, fileUrl: repoPath } : s
+              );
+              saveSharedSubmissions();
+            }
+          });
+        } else {
+          window.UI.Toast.info("Saved locally — syncing to GitHub...");
+          maybeSyncDataOnlyToGitHub(`Add shared link: ${newSub.title}`);
+        }
+      } else {
+        window.UI.Toast.success("Published! Classmates can now view it.");
+      }
 
       if (state.route === "home" || state.route === "assignments") {
         navigate("feed");
@@ -3084,7 +3142,24 @@
       else state.assignments.unshift(record);
       saveAssignments();
       modal.close();
-      window.UI.Toast.success(editItem ? "Assignment updated" : "Assignment published");
+      if (isCR() && isGhAutoSyncReady()) {
+        if (selectedFile) {
+          window.UI.Toast.info("Saved locally — uploading assignment PDF to GitHub...");
+          maybeSyncFileAndDataToGitHub({
+            file: selectedFile,
+            prefix: `${record.subjectCode}_${id}`,
+            commitMsg: `${editItem ? "Update" : "Add"} assignment ${record.subjectCode} ${record.unit}`,
+            onRepoPath: (repoPath) => {
+              state.assignments = state.assignments.map((x) => (x.id === id ? { ...x, pdfUrl: repoPath } : x));
+              saveAssignments();
+            }
+          });
+        } else {
+          maybeSyncDataOnlyToGitHub(`${editItem ? "Update" : "Add"} assignment ${record.subjectCode} ${record.unit}`);
+        }
+      } else {
+        window.UI.Toast.success(editItem ? "Assignment updated" : "Assignment published");
+      }
       renderCurrentScreen();
     });
   }
@@ -3160,7 +3235,24 @@
       else state.practicals.unshift(record);
       savePracticals();
       modal.close();
-      window.UI.Toast.success("Practical saved");
+      if (isCR() && isGhAutoSyncReady()) {
+        if (selectedFile) {
+          window.UI.Toast.info("Saved locally — uploading practical PDF to GitHub...");
+          maybeSyncFileAndDataToGitHub({
+            file: selectedFile,
+            prefix: `${record.subjectCode}_${id}`,
+            commitMsg: `${editItem ? "Update" : "Add"} practical ${record.subjectCode} ${record.number}`,
+            onRepoPath: (repoPath) => {
+              state.practicals = state.practicals.map((p) => (p.id === id ? { ...p, pdfUrl: repoPath } : p));
+              savePracticals();
+            }
+          });
+        } else {
+          maybeSyncDataOnlyToGitHub(`${editItem ? "Update" : "Add"} practical ${record.subjectCode} ${record.number}`);
+        }
+      } else {
+        window.UI.Toast.success("Practical saved");
+      }
       renderCurrentScreen();
     });
   }
@@ -3204,10 +3296,21 @@
     });
   }
 
-  // ---------- Export Helpers ----------
-  function buildExportPayload() {
+  // ---------- Export & GitHub Live Sync Helpers ----------
+  function buildExportPayload(versionOverride = "") {
     return {
-      meta: { ...window.LNCT_DATA.meta, title: state.siteConfig.title, college: state.siteConfig.college, classCode: state.siteConfig.classCode },
+      dataVersion: versionOverride || new Date().toISOString(),
+      meta: {
+        ...(window.LNCT_DATA?.meta || {}),
+        title: state.siteConfig.title,
+        author: state.siteConfig.author,
+        tagline: state.siteConfig.tagline,
+        headline: state.siteConfig.headline,
+        college: state.siteConfig.college,
+        classCode: state.siteConfig.classCode,
+        primaryColor: state.siteConfig.primaryColor,
+        showPracticals: state.siteConfig.showPracticals !== false
+      },
       subjects: state.subjects,
       assignments: state.assignments.map((a) => {
         const c = { ...a };
@@ -3227,6 +3330,303 @@
         return c;
       })
     };
+  }
+
+  const DEFAULT_GH_SYNC = {
+    owner: "Gagansuryawanshi206",
+    repo: "FREEMARKS-BY-GAGAN",
+    branch: "main",
+    token: "",
+    autoSync: true
+  };
+  let ghSyncQueue = Promise.resolve();
+
+  function getGhSyncConfig() {
+    try {
+      const raw = localStorage.getItem(KEYS.GH_SYNC);
+      return raw ? { ...DEFAULT_GH_SYNC, ...JSON.parse(raw) } : { ...DEFAULT_GH_SYNC };
+    } catch (_) {
+      return { ...DEFAULT_GH_SYNC };
+    }
+  }
+
+  function saveGhSyncConfig(cfg) {
+    localStorage.setItem(KEYS.GH_SYNC, JSON.stringify({ ...DEFAULT_GH_SYNC, ...cfg }));
+  }
+
+  function isGhAutoSyncReady() {
+    const cfg = getGhSyncConfig();
+    return Boolean(cfg.token && cfg.token.trim() && cfg.autoSync !== false && cfg.owner && cfg.repo);
+  }
+
+  function encodeRepoPath(p) {
+    return String(p || "").split("/").map((seg) => encodeURIComponent(seg)).join("/");
+  }
+
+  function textToBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(String(str));
+    let bin = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || "");
+        const comma = res.indexOf(",");
+        resolve(comma >= 0 ? res.slice(comma + 1) : res);
+      };
+      reader.onerror = () => reject(reader.error || new Error("Could not read file"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function makeRepoPdfPath(file, prefix) {
+    const orig = String(file?.name || "document.pdf");
+    const safeOrig = orig.replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/^_+|_+$/g, "") || "document.pdf";
+    const safePrefix = String(prefix || "file").replace(/[^a-zA-Z0-9_-]+/g, "_");
+    return `pdfs/${safePrefix}_${safeOrig}`;
+  }
+
+  async function ghApiFetch(cfg, method, path, bodyObj = null) {
+    const headers = {
+      "Accept": "application/vnd.github+json",
+      "Authorization": `Bearer ${cfg.token.trim()}`,
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    if (bodyObj) headers["Content-Type"] = "application/json";
+    const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${path}`, {
+      method,
+      headers,
+      body: bodyObj ? JSON.stringify(bodyObj) : undefined
+    });
+    const text = await res.text();
+    let json = {};
+    try { json = text ? JSON.parse(text) : {}; } catch (_) {}
+    if (!res.ok) {
+      const err = new Error(json.message || `GitHub API error (${res.status})`);
+      err.status = res.status;
+      throw err;
+    }
+    return json;
+  }
+
+  async function ghPutRepoFile(cfg, repoPath, base64Content, commitMsg) {
+    let existingSha = null;
+    try {
+      const info = await ghApiFetch(cfg, "GET", `contents/${encodeRepoPath(repoPath)}?ref=${encodeURIComponent(cfg.branch)}`);
+      existingSha = info?.sha || null;
+    } catch (err) {
+      if (err.status !== 404) throw err;
+    }
+    const payload = {
+      message: commitMsg,
+      content: base64Content,
+      branch: cfg.branch
+    };
+    if (existingSha) payload.sha = existingSha;
+    return ghApiFetch(cfg, "PUT", `contents/${encodeRepoPath(repoPath)}`, payload);
+  }
+
+  async function pushDataJsSnapshot(cfg, commitMsg) {
+    const payload = buildExportPayload();
+    const content = `window.LNCT_DATA = ${JSON.stringify(payload, null, 2)};\n`;
+    await ghPutRepoFile(cfg, "data.js", textToBase64Utf8(content), commitMsg || "Update FreeMarks data.js");
+    localStorage.setItem(KEYS.DATA_VERSION, payload.dataVersion);
+    return payload.dataVersion;
+  }
+
+  function enqueueGhSync(taskFn) {
+    ghSyncQueue = ghSyncQueue.then(taskFn, taskFn);
+    return ghSyncQueue;
+  }
+
+  function maybeSyncDataOnlyToGitHub(commitMsg) {
+    if (!isCR() || !isGhAutoSyncReady()) return;
+    const cfg = getGhSyncConfig();
+    enqueueGhSync(async () => {
+      try {
+        await pushDataJsSnapshot(cfg, commitMsg);
+        window.UI.Toast.success("Synced to GitHub! Live for everyone in ~30s.");
+      } catch (err) {
+        window.UI.Toast.error(`GitHub sync failed: ${err.message}`);
+      }
+    });
+  }
+
+  function maybeSyncFileAndDataToGitHub({ file, prefix, commitMsg, onRepoPath }) {
+    if (!isCR() || !isGhAutoSyncReady() || !file) return;
+    const cfg = getGhSyncConfig();
+    enqueueGhSync(async () => {
+      try {
+        const repoPath = makeRepoPdfPath(file, prefix);
+        const b64 = await fileToBase64(file);
+        await ghPutRepoFile(cfg, repoPath, b64, `Upload ${repoPath}`);
+        if (typeof onRepoPath === "function") onRepoPath(repoPath);
+        await pushDataJsSnapshot(cfg, commitMsg || `Update data.js (${repoPath})`);
+        window.UI.Toast.success("Uploaded to GitHub! Anyone can view it in ~30s.");
+        renderCurrentScreen();
+      } catch (err) {
+        window.UI.Toast.error(`GitHub upload failed: ${err.message}`);
+      }
+    });
+  }
+
+  function openGitHubSyncModal() {
+    if (!isCR()) return;
+    const cfg = getGhSyncConfig();
+    const modal = window.UI.Modal.open({
+      id: "gh-sync-modal",
+      title: "GitHub Live Auto-Sync",
+      subtitle: "Push PDF uploads, edits & deletions straight to GitHub so everyone sees them",
+      bodyHtml: `
+        <form id="ghSyncForm" class="stack-4">
+          <div class="grid grid-cols-1 sm-grid-2 gap-3">
+            ${window.UI.Input({ id: "ghOwner", label: "GitHub Username", value: cfg.owner, required: true })}
+            ${window.UI.Input({ id: "ghRepo", label: "Repository Name", value: cfg.repo, required: true })}
+          </div>
+          <div class="grid grid-cols-1 sm-grid-2 gap-3">
+            ${window.UI.Input({ id: "ghBranch", label: "Branch", value: cfg.branch, required: true })}
+            <div class="ui-field">
+              <span class="ui-label">Auto-Sync on Admin Edits</span>
+              <label class="toggle-row" style="min-height:44px;padding:8px 12px;">
+                <span class="text-xs font-semibold">Enabled</span>
+                <span class="toggle-switch">
+                  <input id="ghAutoSyncToggle" type="checkbox" ${cfg.autoSync !== false ? "checked" : ""} />
+                  <span class="toggle-slider"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+          ${window.UI.Input({
+            id: "ghToken",
+            type: "password",
+            label: "Fine-Grained GitHub Token (stored only on this device)",
+            value: cfg.token,
+            placeholder: "github_pat_...",
+            helper: "Create at github.com/settings/personal-access-tokens/new → Only select repository FREEMARKS-BY-GAGAN → Contents: Read and write."
+          })}
+          <div class="text-xs text-muted flex items-start gap-2 p-3 rounded-lg bg-subtle">
+            ${window.UI.icon("info", { size: 14 })}
+            <span>Your token never leaves your browser's local storage except when authenticating directly with <code>api.github.com</code>. Never share or commit your token.</span>
+          </div>
+        </form>
+      `,
+      footerHtml: `
+        ${cfg.token ? window.UI.Button({ label: "Disconnect", variant: "ghost", attrs: 'id="btnGhDisconnect"' }) : ""}
+        ${window.UI.Button({ label: "Cancel", variant: "secondary", attrs: "data-modal-close" })}
+        ${window.UI.Button({ label: "Save & Connect", variant: "primary", type: "submit", icon: "check-circle-2", attrs: 'form="ghSyncForm"' })}
+      `
+    });
+
+    modal.element.querySelector("#btnGhDisconnect")?.addEventListener("click", () => {
+      saveGhSyncConfig({ ...getGhSyncConfig(), token: "" });
+      modal.close();
+      window.UI.Toast.info("GitHub Auto-Sync disconnected");
+      renderCurrentScreen();
+    });
+
+    modal.element.querySelector("#ghSyncForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const next = {
+        owner: modal.element.querySelector("#ghOwner").value.trim(),
+        repo: modal.element.querySelector("#ghRepo").value.trim(),
+        branch: modal.element.querySelector("#ghBranch").value.trim() || "main",
+        token: modal.element.querySelector("#ghToken").value.trim(),
+        autoSync: modal.element.querySelector("#ghAutoSyncToggle").checked
+      };
+      if (!next.token) {
+        window.UI.Toast.error("Paste your GitHub token first.");
+        return;
+      }
+      try {
+        const repoInfo = await ghApiFetch(next, "GET", "");
+        if (!repoInfo?.permissions?.push) {
+          window.UI.Toast.error("Token lacks write (Contents) permission on this repo.");
+          return;
+        }
+        saveGhSyncConfig(next);
+        modal.close();
+        window.UI.Toast.success(`Connected to ${repoInfo.full_name}!`);
+        renderCurrentScreen();
+      } catch (err) {
+        window.UI.Toast.error(`Connection failed: ${err.message}`);
+      }
+    });
+  }
+
+  function applyRemoteDataSnapshot(remote, opts = {}) {
+    if (!remote || typeof remote !== "object") return false;
+    const remoteVer = String(remote.dataVersion || "");
+    const localVer = localStorage.getItem(KEYS.DATA_VERSION) || "";
+    if (opts.onlyIfNewer && (!remoteVer || remoteVer === localVer)) return false;
+
+    if (Array.isArray(remote.subjects)) {
+      state.subjects = structuredClone(remote.subjects);
+      saveSubjects();
+    }
+    if (Array.isArray(remote.assignments)) {
+      state.assignments = structuredClone(remote.assignments);
+      saveAssignments();
+    }
+    if (Array.isArray(remote.practicals)) {
+      state.practicals = structuredClone(remote.practicals);
+      savePracticals();
+    }
+    if (Array.isArray(remote.exams)) {
+      state.exams = structuredClone(remote.exams);
+      saveExams();
+    }
+    if (remote.uploadPerms) {
+      state.uploadPerms = { ...defaultUploadPerms(), ...remote.uploadPerms };
+      saveUploadPerms();
+    }
+    if (Array.isArray(remote.sharedSubmissions)) {
+      const remoteIds = new Set(remote.sharedSubmissions.map((s) => s.id));
+      const localPending = state.sharedSubmissions.filter((s) => s.fileBlobKey && !remoteIds.has(s.id));
+      state.sharedSubmissions = [...localPending, ...structuredClone(remote.sharedSubmissions)];
+      saveSharedSubmissions();
+    }
+    if (remote.meta) {
+      const m = remote.meta;
+      state.siteConfig = {
+        ...state.siteConfig,
+        ...(m.title ? { title: m.title } : {}),
+        ...(m.author ? { author: m.author } : {}),
+        ...(m.tagline !== undefined ? { tagline: m.tagline } : {}),
+        ...(m.headline !== undefined ? { headline: m.headline } : {}),
+        ...(m.college !== undefined ? { college: m.college } : {}),
+        ...(m.classCode ? { classCode: m.classCode } : {}),
+        ...(m.primaryColor ? { primaryColor: m.primaryColor } : {}),
+        ...(typeof m.showPracticals === "boolean" ? { showPracticals: m.showPracticals } : {})
+      };
+      saveSiteConfig();
+    }
+    if (remoteVer) localStorage.setItem(KEYS.DATA_VERSION, remoteVer);
+    applySiteConfigToDom();
+    if (!opts.skipRender && !document.querySelector(".ui-modal-backdrop")) {
+      renderCurrentScreen();
+    }
+    return true;
+  }
+
+  async function syncLiveDataFromGitHub() {
+    if (!navigator.onLine) return;
+    const cfg = getGhSyncConfig();
+    const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(cfg.branch)}/data.js?t=${Date.now()}`;
+    try {
+      const res = await fetch(rawUrl, { cache: "no-store" });
+      if (!res.ok) return;
+      const text = await res.text();
+      const jsonText = text.replace(/^\s*window\.LNCT_DATA\s*=\s*/, "").replace(/;\s*$/, "");
+      const parsed = JSON.parse(jsonText);
+      applyRemoteDataSnapshot(parsed, { onlyIfNewer: true });
+    } catch (_) {}
   }
 
   function exportFile(content, name, mime) {
@@ -3468,6 +3868,7 @@
         saveUploadPerms();
         window.UI.Toast.success("Upload access restored");
         renderCRDashboard();
+        maybeSyncDataOnlyToGitHub("Restore student upload access");
         return;
       }
 
@@ -3489,6 +3890,7 @@
         }
         saveUploadPerms();
         renderCRDashboard();
+        maybeSyncDataOnlyToGitHub(`Toggle upload access for ${name || token}`);
         return;
       }
 
@@ -3534,6 +3936,7 @@
           applySiteConfigToDom();
           window.UI.Toast.success(`Deleted ${code}`);
           renderAdminEditor();
+          maybeSyncDataOnlyToGitHub(`Delete subject ${code}`);
         }
         return;
       }
@@ -3546,16 +3949,19 @@
         );
         savePracticals();
         renderAdminEditor();
+        maybeSyncDataOnlyToGitHub(`Toggle practical status ${pId}`);
         return;
       }
 
       const delPracBtn = e.target.closest("[data-del-prac]");
       if (delPracBtn) {
         if (confirm("Delete this practical record?")) {
-          state.practicals = state.practicals.filter((p) => p.id !== delPracBtn.dataset.delPrac);
+          const pId = delPracBtn.dataset.delPrac;
+          state.practicals = state.practicals.filter((p) => p.id !== pId);
           savePracticals();
           window.UI.Toast.success("Practical deleted");
           renderCurrentScreen();
+          maybeSyncDataOnlyToGitHub(`Delete practical ${pId}`);
         }
         return;
       }
@@ -3621,6 +4027,7 @@
           saveSharedSubmissions();
           window.UI.Toast.success("Upload deleted");
           renderCurrentScreen();
+          maybeSyncDataOnlyToGitHub(`Delete upload ${sub.title}`);
         }
       } else if (action === "view-pdf") await openPdfModal(id);
       else if (action === "download-pdf") {
@@ -3650,6 +4057,7 @@
           saveSubmitted();
           window.UI.Toast.success("Assignment deleted");
           renderCurrentScreen();
+          maybeSyncDataOnlyToGitHub(`Delete assignment ${a.subjectCode} ${a.unit}`);
         }
       } else if (action === "open-add-practical") openPracticalFormModal();
       else if (action === "edit-practical") {
@@ -3688,6 +4096,15 @@
           window.UI.Toast.success("Reminder copied to clipboard!");
         } catch (_) {
           window.UI.Toast.info("Reminder ready to share");
+        }
+      } else if (action === "open-gh-sync") {
+        openGitHubSyncModal();
+      } else if (action === "gh-sync-now") {
+        if (!isGhAutoSyncReady()) {
+          openGitHubSyncModal();
+        } else {
+          window.UI.Toast.info("Syncing portal data to GitHub...");
+          maybeSyncDataOnlyToGitHub("Sync FreeMarks portal data to GitHub");
         }
       } else if (action === "export-data") {
         exportFile(`window.LNCT_DATA = ${JSON.stringify(buildExportPayload(), null, 2)};\n`, "data.js", "application/javascript");
@@ -3738,7 +4155,22 @@
           p.id === pracId ? { ...p, done: true, pdfBlobKey: blobKey, pdfName: file.name, completedDate: new Date().toISOString().slice(0, 10) } : p
         );
         savePracticals();
-        window.UI.Toast.success(`Uploaded "${file.name}"`);
+        if (isCR() && isGhAutoSyncReady()) {
+          window.UI.Toast.info(`Saved "${file.name}" locally — uploading to GitHub...`);
+          maybeSyncFileAndDataToGitHub({
+            file,
+            prefix: pracId,
+            commitMsg: `Upload practical PDF ${pracId} (${file.name})`,
+            onRepoPath: (repoPath) => {
+              state.practicals = state.practicals.map((p) =>
+                p.id === pracId ? { ...p, pdfUrl: repoPath } : p
+              );
+              savePracticals();
+            }
+          });
+        } else {
+          window.UI.Toast.success(`Uploaded "${file.name}"`);
+        }
         renderCurrentScreen();
       }
     });
@@ -3755,4 +4187,5 @@
   loadState();
   bindGlobalEvents();
   renderCurrentScreen();
+  syncLiveDataFromGitHub();
 })();

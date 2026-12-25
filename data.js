@@ -1,4 +1,5 @@
 window.LNCT_DATA = {
+  dataVersion: "2026-12-25T17:15:00.000Z",
   meta: {
     title: "FreeMarks",
     author: "by Gagan.S",

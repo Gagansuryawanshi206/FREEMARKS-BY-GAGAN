@@ -2,7 +2,7 @@
 
 Share • Learn • Excel — A fast, clean, zero-build study portal designed for students to browse, upload, bookmark, filter, and preview **PYQs, notes, unit-wise syllabus, practical records, and assignments** in one organized workspace.
 
-Live Site: **[FreeMarks on GitHub Pages](https://gagansuryawanshi206.github.io/NOTSS-BY-GAGAN/)**
+Live Site: **[FreeMarks on GitHub Pages](https://gagansuryawanshi206.github.io/FREEMARKS-BY-GAGAN/)**
 
 ---
 
@@ -48,8 +48,8 @@ Because FreeMarks is a pure static HTML/CSS/JavaScript app with zero build depen
 
 ## Updating Content for Everyone
 
-Changes made in the browser are saved locally in `localStorage` / `IndexedDB` first. To publish updated assignments, practicals, subjects, or branding to all users on GitHub Pages:
+Changes made in the browser are saved locally in `localStorage` / `IndexedDB` first. To make PDF uploads, edits, and deletions go live for everyone automatically on GitHub Pages:
 
-1. Sign in as **Admin / CR** and make your changes in **CR Console** or **Site Editor**.
-2. Go to **Site Editor → Publish & Reset → Export Full `data.js`**.
-3. Commit the updated `data.js` (and any new files inside `pdfs/`) to the `main` branch.
+1. Sign in as **Admin / CR** (password `112006`) and open **CR Console** or **Site Editor → Publish & Reset**.
+2. Click **GitHub Auto-Sync** and paste a fine-grained GitHub Personal Access Token (`Contents: Read & Write` on `FREEMARKS-BY-GAGAN`) — saved only in your own browser.
+3. From then on, uploading PDFs or adding/editing/deleting assignments and practicals automatically uploads the PDF to `pdfs/` and updates `data.js` on GitHub so all visitors see the latest files. *(Or use **Export Full `data.js`** for manual commits.)*
