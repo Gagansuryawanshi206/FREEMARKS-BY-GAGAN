@@ -1,6 +1,6 @@
-# FreeMarks — by Gagan.S
+# FreeMarks by Gagan.S
 
-A fast, clean, zero-build study portal designed for students to browse, upload, bookmark, filter, and preview **PYQs, notes, unit-wise syllabus, practical records, and assignments** in one organized workspace.
+Share • Learn • Excel — A fast, clean, zero-build study portal designed for students to browse, upload, bookmark, filter, and preview **PYQs, notes, unit-wise syllabus, practical records, and assignments** in one organized workspace.
 
 Live Site: **[FreeMarks on GitHub Pages](https://gagansuryawanshi206.github.io/NOTSS-BY-GAGAN/)**
 
@@ -13,7 +13,7 @@ Live Site: **[FreeMarks on GitHub Pages](https://gagansuryawanshi206.github.io/N
 - **Semester & Subject Filtering/Sorting**: Filter and sort materials by **Semester (`Sem 1`–`Sem 8`)**, **Subject**, **Category** (`Solved Assignment`, `Notes & Summary`, `Practical Lab Record`, `Question Paper`), status, or recency.
 - **Quick Upload & Bookmarks**: Drag-and-drop upload card, bookmarks filter, downloads counter, and helpful upvotes/comments on shared files.
 - **Role-Based Access**:
-  - **Student Sign-In**: Clean login with compulsory Full Name & Enrollment Number.
+  - **Student Sign-In**: Clean single-card login with compulsory Full Name & Enrollment Number, plus direct **PYQ** access.
   - **CR / Admin Console**: Password-protected management for Assignments, Practicals, Student Uploads, and **Upload Access** permissions (global toggles + per-student restrict/allow).
   - **Site Editor**: Customize portal branding, accent color with live preview, subjects & semesters, exam dates, and full JSON/`data.js` export/import.
 - **Responsive & Theme-Ready**: Full **Light** and **Dark** mode, desktop collapsible sidebar, mobile slide-over navigation drawer, swipeable filter pills, and a 5-tab mobile bottom dock.
@@ -23,13 +23,13 @@ Live Site: **[FreeMarks on GitHub Pages](https://gagansuryawanshi206.github.io/N
 ## Project Structure
 
 ```text
-├── index.html               # App shell, login page, study benefits grid, topbar & views
+├── index.html               # App shell, single-card login page, topbar & views
 ├── theme.js                 # Theme tokens, subject badge colors, and brand defaults
 ├── theme.css                # Complete self-contained light/dark & responsive stylesheet
 ├── data.js                  # Starter subjects, syllabus units, assignments, practicals & exams
 ├── app.js                   # State persistence, rendering, PDF viewer, upload permissions & Site Editor
 ├── assets/
-│   ├── freemarks-logo.svg   # Vector book + checkmark brand mark & favicon
+│   ├── unishare-logo.svg    # Original graduation cap & open book emblem & favicon
 │   └── hero-student.jpg     # Dashboard welcome illustration
 ├── components/ui/           # Zero-build UI primitives (Button, Input, Modal, Toast, FileDropzone, etc.)
 └── pdfs/                    # Starter assignment & practical PDFs

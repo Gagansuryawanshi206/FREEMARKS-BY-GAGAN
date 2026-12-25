@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>FreeMarks — by Gagan.S</title>
-  <link rel="icon" type="image/svg+xml" href="assets/freemarks-logo.svg" />
-  <meta name="description" content="FreeMarks: Free study material, made for students — PYQs, handwritten notes, unit-wise syllabus, important questions, practicals, and assignments." />
+  <title>FreeMarks by Gagan.S — Share • Learn • Excel</title>
+  <link rel="icon" type="image/svg+xml" href="assets/unishare-logo.svg" />
+  <meta name="description" content="FreeMarks by Gagan.S — Share • Learn • Excel. Clean student portal to upload, browse, bookmark, and view study PDFs." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script src="theme.js"></script>
   <link rel="stylesheet" href="theme.css" />
@@ -18,21 +18,23 @@
 
   <!-- ==================== SCREEN 1: SIGN-IN / WELCOME ==================== -->
   <section id="loginView" class="auth-page hidden">
-    <div class="auth-grid animate-page-in">
-      <!-- Column 1 (Top on mobile): Sign-in Card -->
+    <div class="auth-single-wrap animate-page-in">
       <div class="auth-card stack-5">
         <div class="flex items-center gap-3">
-          <img src="assets/freemarks-logo.svg" alt="FreeMarks logo" class="brand-mark-lg" />
+          <img src="assets/unishare-logo.svg" alt="FreeMarks logo" class="brand-mark-lg" />
           <div class="min-w-0">
-            <div id="loginBrandTitle" class="brand-wordmark text-xl">Free<span class="brand-marks">Marks</span></div>
-            <div id="loginBrandAuthor" class="brand-credit">by Gagan.S</div>
+            <div id="loginBrandTitle" class="brand-inline-title">
+              <span class="brand-name-bold">FreeMarks</span>
+              <span class="brand-author-inline">by Gagan.S</span>
+            </div>
+            <div id="loginBrandTagline" class="brand-tagline">Share • Learn • Excel</div>
           </div>
         </div>
 
         <div>
           <h2 class="text-2xl font-bold">Welcome back</h2>
           <p class="text-sm text-muted mt-1">
-            Sign in with your Name &amp; Enrollment No. to access all study resources.
+            Sign in with your Name &amp; Enrollment No. to access your study portal.
           </p>
         </div>
 
@@ -84,85 +86,6 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
         </a>
       </div>
-
-      <!-- Column 2 (Stacked under form on mobile): Study Resources / What You Get -->
-      <div class="auth-benefits">
-        <div class="stack-2">
-          <span class="auth-eyebrow">What you get</span>
-          <h1 id="loginHeadline" class="auth-headline">
-            Free study material, made for students
-          </h1>
-          <p class="auth-lead">
-            Everything you need to prepare faster and score higher — organized cleanly in one place.
-          </p>
-        </div>
-
-        <div class="benefits-grid">
-          <div class="benefit-card">
-            <span class="benefit-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
-            </span>
-            <div class="min-w-0">
-              <div class="text-sm font-bold">PYQs</div>
-              <p class="text-xs text-muted mt-0.5">Previous year question papers</p>
-            </div>
-          </div>
-
-          <div class="benefit-card">
-            <span class="benefit-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
-            </span>
-            <div class="min-w-0">
-              <div class="text-sm font-bold">Notes</div>
-              <p class="text-xs text-muted mt-0.5">Handwritten and topic-wise notes</p>
-            </div>
-          </div>
-
-          <div class="benefit-card">
-            <span class="benefit-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
-            </span>
-            <div class="min-w-0">
-              <div class="text-sm font-bold">Syllabus</div>
-              <p class="text-xs text-muted mt-0.5">Updated unit-wise syllabus</p>
-            </div>
-          </div>
-
-          <div class="benefit-card">
-            <span class="benefit-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </span>
-            <div class="min-w-0">
-              <div class="text-sm font-bold">Important Questions</div>
-              <p class="text-xs text-muted mt-0.5">Exam-focused question banks</p>
-            </div>
-          </div>
-
-          <div class="benefit-card">
-            <span class="benefit-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-            </span>
-            <div class="min-w-0">
-              <div class="text-sm font-bold">Assignments</div>
-              <p class="text-xs text-muted mt-0.5">Solved assignments and practice sets</p>
-            </div>
-          </div>
-
-          <div class="benefit-card">
-            <span class="benefit-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-            </span>
-            <div class="min-w-0">
-              <div class="text-sm font-bold">Free forever</div>
-              <p class="text-xs text-muted mt-0.5">No paywalls</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="auth-footer-note">
-          FreeMarks <span class="brand-credit">by Gagan.S</span>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -174,10 +97,13 @@
     <aside id="desktopSidebar" class="sidebar">
       <div class="sidebar-top">
         <a href="#home" data-nav="home" class="sidebar-brand">
-          <img src="assets/freemarks-logo.svg" alt="FreeMarks logo" class="brand-mark-lg" />
+          <img src="assets/unishare-logo.svg" alt="FreeMarks logo" class="brand-mark-lg" />
           <div class="sidebar-label">
-            <div id="sidebarBrandTitle" class="brand-wordmark sidebar-brand-title">Free<span class="brand-marks">Marks</span></div>
-            <div id="sidebarBrandAuthor" class="brand-credit sidebar-brand-sub">by Gagan.S</div>
+            <div id="sidebarBrandTitle" class="brand-inline-title">
+              <span class="brand-name-bold">FreeMarks</span>
+              <span class="brand-author-inline">by Gagan.S</span>
+            </div>
+            <div id="sidebarBrandAuthor" class="brand-tagline">Share • Learn • Excel</div>
           </div>
         </a>
         <button id="btnCollapseSidebar" type="button" class="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon sidebar-collapse-btn" aria-label="Collapse sidebar">
@@ -219,10 +145,13 @@
             <span id="mobileMenuIcon" class="inline-flex"></span>
           </button>
           <a href="#home" data-nav="home" class="flex items-center gap-2.5 topbar-mobile-brand min-w-0">
-            <img src="assets/freemarks-logo.svg" alt="FreeMarks logo" class="brand-mark-sm" />
+            <img src="assets/unishare-logo.svg" alt="FreeMarks logo" class="brand-mark-sm" />
             <div class="min-w-0">
-              <div id="topbarBrandTitle" class="brand-wordmark text-base truncate">Free<span class="brand-marks">Marks</span></div>
-              <div id="topbarBrandAuthor" class="brand-credit truncate">by Gagan.S</div>
+              <div id="topbarBrandTitle" class="brand-inline-title truncate">
+                <span class="brand-name-bold">FreeMarks</span>
+                <span class="brand-author-inline">by Gagan.S</span>
+              </div>
+              <div id="topbarBrandAuthor" class="brand-tagline truncate">Share • Learn • Excel</div>
             </div>
           </a>
           <div class="min-w-0">

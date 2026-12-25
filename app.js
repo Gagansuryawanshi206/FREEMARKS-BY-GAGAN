@@ -12,7 +12,7 @@
     DOWNLOAD_COUNT: "lnct_cy3_download_count_v1",
     SIDEBAR_COLLAPSED: "lnct_cy3_sidebar_collapsed_v1",
     LOGGED_OUT: "lnct_cy3_logged_out_v1",
-    SITE_CONFIG: "freemarks_site_config_v1",
+    SITE_CONFIG: "freemarks_site_config_v2",
     SUBJECTS: "lnct_cy3_subjects_v1",
     EXAMS: "lnct_cy3_exams_v1",
     UPLOAD_PERMS: "lnct_cy3_upload_perms_v1"
@@ -155,10 +155,10 @@
   function defaultSiteConfig() {
     const meta = window.LNCT_DATA?.meta || {};
     return {
-      title: meta.title || "FreeMarks",
-      author: meta.author || "by Gagan.S",
-      headline: "Free study material, made for students",
-      tagline: "Free study material, made for students",
+      title: "FreeMarks",
+      author: "by Gagan.S",
+      headline: "",
+      tagline: "Share • Learn • Excel",
       college: meta.college || "",
       branchLine: meta.branch || "",
       classCode: meta.classCode || "FM-CLASS",
@@ -323,21 +323,23 @@
   function applySiteConfigToDom() {
     const c = state.siteConfig;
     if (!c) return;
-    document.title = `${c.title} — ${c.author || "by Gagan.S"}`;
+    const titleText = c.title || "FreeMarks";
+    const authorText = c.author || "by Gagan.S";
+    const taglineText = c.tagline || "Share • Learn • Excel";
+    document.title = `${titleText} ${authorText} — ${taglineText}`;
     if (c.primaryColor) {
       document.documentElement.style.setProperty("--color-primary", c.primaryColor);
       document.documentElement.style.setProperty("--color-primary-hover", c.primaryColor);
     }
-    const wordmarkHtml = c.title === "FreeMarks" ? `Free<span class="brand-marks">Marks</span>` : esc(c.title);
+    const brandHtml = `<span class="brand-name-bold">${esc(titleText)}</span>${authorText ? ` <span class="brand-author-inline">${esc(authorText)}</span>` : ""}`;
     ["loginBrandTitle", "sidebarBrandTitle", "topbarBrandTitle"].forEach((id) => {
       const node = document.getElementById(id);
-      if (node) node.innerHTML = wordmarkHtml;
+      if (node) node.innerHTML = brandHtml;
     });
     const map = {
-      loginBrandAuthor: c.author || "by Gagan.S",
-      loginHeadline: c.headline || "Free study material, made for students",
-      sidebarBrandAuthor: c.author || "by Gagan.S",
-      topbarBrandAuthor: c.author || "by Gagan.S"
+      loginBrandTagline: taglineText,
+      sidebarBrandAuthor: taglineText,
+      topbarBrandAuthor: taglineText
     };
     Object.entries(map).forEach(([id, val]) => {
       const node = document.getElementById(id);
@@ -2328,7 +2330,7 @@
             </div>
             <div class="admin-preview-shell stack-4">
               <div class="flex items-center gap-3">
-                <img src="assets/freemarks-logo.svg" alt="" class="brand-mark-sm" />
+                <img src="assets/unishare-logo.svg" alt="" class="brand-mark-sm" />
                 <div class="min-w-0">
                   <div id="previewBrandName" class="text-base font-bold truncate" style="color:#FFFFFF;">${esc(c.title)}</div>
                   <div id="previewBrandAuthor" class="text-xs truncate" style="color:#9DB1E3;">${esc(c.author || "by Gagan.S")}</div>

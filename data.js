@@ -417,7 +417,7 @@ window.LNCT_DATA = {
       category: "paper",
       title: "Assignment 02 — BST, AVL Rotations & Dijkstra",
       description: "Official question reference PDF covering LL/RR/LR/RL rotations, graph traversals, and hashing collision methods.",
-      uploaderName: "Gagan Suryawanshi",
+      uploaderName: "Gagan.S",
       rollNo: "0103CY241001",
       uploadedAt: "2026-12-15T10:15:00",
       fileName: "CY303_Assignment_2.pdf",

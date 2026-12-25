@@ -2,9 +2,9 @@
 window.LNCT_THEME = {
   brand: {
     name: "FreeMarks",
-    subtitle: "by Gagan.S",
+    subtitle: "Share • Learn • Excel",
     author: "by Gagan.S",
-    tagline: "Free study material, made for students",
+    tagline: "Share • Learn • Excel",
     classCode: "FM-CLASS"
   },
   colors: {
