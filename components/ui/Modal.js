@@ -9,6 +9,7 @@ window.UI.Modal = {
     badgeHtml = "",
     headerActions = "",
     bodyHtml = "",
+    footerHtml = "",
     size = "md",
     flushBody = false,
     onClose = null
@@ -41,6 +42,7 @@ window.UI.Modal = {
           </div>
         </div>
         <div class="${bodyClass}">${bodyHtml}</div>
+        ${footerHtml ? `<div class="ui-modal-footer">${footerHtml}</div>` : ""}
       </div>
     `;
 
