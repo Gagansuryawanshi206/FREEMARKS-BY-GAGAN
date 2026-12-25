@@ -2,7 +2,7 @@
   const KEYS = {
     ASSIGNMENTS: "lnct_cy3_assignments_v1",
     SUBMITTED: "lnct_cy3_submitted_v1",
-    THEME: "lnct_cy3_theme_v3",
+    THEME: "freemarks_theme_v1",
     USER: "lnct_cy3_user_v2",
     PRACTICALS: "lnct_cy3_practicals_v1",
     SUBMISSIONS_LOG: "lnct_cy3_submissions_log_v1",
@@ -86,7 +86,7 @@
     crSortDir: "asc",
     crPracSortKey: "subjectCode",
     crPracSortDir: "asc",
-    themePref: "light",
+    themePref: "dark",
     sidebarCollapsed: false,
     activeObjectUrls: []
   };
@@ -684,7 +684,7 @@
       bellBadge.classList.toggle("hidden", dueCount === 0);
     }
 
-    const resolvedTheme = document.documentElement.getAttribute("data-theme") || "light";
+    const resolvedTheme = document.documentElement.getAttribute("data-theme") || "dark";
     updateTopThemeIcon(resolvedTheme);
 
     const renderNavBtn = (item) => {

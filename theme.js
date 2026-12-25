@@ -1,4 +1,11 @@
 // Central FreeMarks Theme & Tailwind Configuration
+try {
+  const saved = localStorage.getItem("freemarks_theme_v1") || "dark";
+  const sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const resolved = saved === "system" ? (sysDark ? "dark" : "light") : saved;
+  document.documentElement.setAttribute("data-theme", resolved);
+} catch (_) {}
+
 window.LNCT_THEME = {
   brand: {
     name: "FreeMarks",
