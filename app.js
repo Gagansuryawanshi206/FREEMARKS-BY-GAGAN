@@ -166,16 +166,12 @@
     try {
       const rawUser = localStorage.getItem(KEYS.USER);
       const explicitlyOut = localStorage.getItem(KEYS.LOGGED_OUT) === "true";
-      state.user = rawUser
-        ? JSON.parse(rawUser)
-        : explicitlyOut
-          ? null
-          : { name: "Gagan Suryawanshi", rollNo: "0103CY241001", role: "student", guest: false };
+      state.user = !explicitlyOut && rawUser ? JSON.parse(rawUser) : null;
     } catch (_) {
-      state.user = { name: "Gagan Suryawanshi", rollNo: "0103CY241001", role: "student", guest: false };
+      state.user = null;
     }
 
-    // Default clean experience: keep login optional on first open by checking existing session
+    // Require sign-in when no saved user session exists
     try {
       const rawAsg = localStorage.getItem(KEYS.ASSIGNMENTS);
       state.assignments = rawAsg ? JSON.parse(rawAsg) : structuredClone(window.LNCT_DATA.assignments || []);
