@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="fmGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="fmShine" x1="12" y1="8" x2="48" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#fmGrad)"/>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#fmShine)"/>
+  <!-- Open Study Book Silhouette -->
+  <path d="M16 23C21.5 21.5 27.5 23 32 26.5C36.5 23 42.5 21.5 48 23V43.5C42.5 42 36.5 43.5 32 46.5C27.5 43.5 21.5 42 16 43.5V23Z" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" fill="rgba(255,255,255,0.12)"/>
+  <path d="M32 26.5V46.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Crisp Checkmark Accent -->
+  <circle cx="46" cy="20" r="9.5" fill="#FFFFFF"/>
+  <path d="M41.8 20.2L44.6 23L50.4 17.2" stroke="#2563EB" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

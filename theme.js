@@ -1,11 +1,11 @@
-// Central UniShare Theme & Tailwind Configuration
+// Central FreeMarks Theme & Tailwind Configuration
 window.LNCT_THEME = {
   brand: {
-    name: "NOTSS BY GAGAN SURYAWANSHI",
-    subtitle: "Share • Learn • Excel",
-    author: "by Gagan Suryawanshi",
-    tagline: "LNCT • Cyber Security • RGPV 3rd Sem",
-    classCode: "LNCT-CY-SEM3"
+    name: "FreeMarks",
+    subtitle: "by Gagan.S",
+    author: "by Gagan.S",
+    tagline: "Free study material, made for students",
+    classCode: "FM-CLASS"
   },
   colors: {
     primary: "#3B5BFF",

@@ -12,7 +12,7 @@
     DOWNLOAD_COUNT: "lnct_cy3_download_count_v1",
     SIDEBAR_COLLAPSED: "lnct_cy3_sidebar_collapsed_v1",
     LOGGED_OUT: "lnct_cy3_logged_out_v1",
-    SITE_CONFIG: "lnct_cy3_site_config_v6",
+    SITE_CONFIG: "freemarks_site_config_v1",
     SUBJECTS: "lnct_cy3_subjects_v1",
     EXAMS: "lnct_cy3_exams_v1",
     UPLOAD_PERMS: "lnct_cy3_upload_perms_v1"
@@ -53,11 +53,14 @@
     downloadCount: 0,
     homeFilter: "all", // all | recent
     homeSubject: "ALL",
-    homeSort: "latest", // latest | helpful | title
+    homeSem: "ALL",
+    homeSort: "latest", // latest | helpful | title | sem-asc | sem-desc
     submittedIds: new Set(),
     submissionsLog: {},
     practicals: [],
     practicalSubject: "ALL",
+    practicalSem: "ALL",
+    practicalSort: "default", // default | sem-asc | sem-desc
     practicalStatus: "all",
     exams: [],
     calendarMonth: (() => {
@@ -67,11 +70,14 @@
     // Assignments filter
     filterStatus: "all",
     filterSubject: "ALL",
+    filterSem: "ALL",
+    filterSort: "dueDate", // dueDate | sem-asc | sem-desc
     searchQuery: "",
     // Class Feed filter
     feedCategory: "all", // all | solved | notes | practical | paper | saved | mine
     feedSubject: "ALL",
-    feedSort: "newest", // newest | helpful | title
+    feedSem: "ALL",
+    feedSort: "newest", // newest | helpful | title | sem-asc | sem-desc
     feedView: "grid", // grid | list
     feedSearch: "",
     // CR dashboard
@@ -149,13 +155,13 @@
   function defaultSiteConfig() {
     const meta = window.LNCT_DATA?.meta || {};
     return {
-      title: meta.title || "NOTSS BY GAGAN SURYAWANSHI",
-      author: "Share • Learn • Excel",
-      headline: "Together We Learn Better!",
-      tagline: `LNCT • ${meta.branch || "Cyber Security"} • ${meta.university || "RGPV"} ${meta.semester || "3rd Sem"}`,
-      college: meta.college || "LNCT Bhopal",
-      branchLine: "Cyber Security • 3rd Sem",
-      classCode: meta.classCode || "LNCT-CY-SEM3",
+      title: meta.title || "FreeMarks",
+      author: meta.author || "by Gagan.S",
+      headline: "Free study material, made for students",
+      tagline: "Free study material, made for students",
+      college: meta.college || "",
+      branchLine: meta.branch || "",
+      classCode: meta.classCode || "FM-CLASS",
       primaryColor: "#3B5BFF",
       showPracticals: true,
       showExams: true
@@ -317,23 +323,21 @@
   function applySiteConfigToDom() {
     const c = state.siteConfig;
     if (!c) return;
-    document.title = `${c.title} — ${c.author || "Share • Learn • Excel"}`;
+    document.title = `${c.title} — ${c.author || "by Gagan.S"}`;
     if (c.primaryColor) {
       document.documentElement.style.setProperty("--color-primary", c.primaryColor);
       document.documentElement.style.setProperty("--color-primary-hover", c.primaryColor);
     }
-    const wordmarkHtml = c.title === "UniShare" ? `Uni<span style="color:#60A5FA;">Share</span>` : esc(c.title);
-    ["loginBrandTitle", "sidebarBrandTitle"].forEach((id) => {
+    const wordmarkHtml = c.title === "FreeMarks" ? `Free<span class="brand-marks">Marks</span>` : esc(c.title);
+    ["loginBrandTitle", "sidebarBrandTitle", "topbarBrandTitle"].forEach((id) => {
       const node = document.getElementById(id);
       if (node) node.innerHTML = wordmarkHtml;
     });
     const map = {
-      loginBrandAuthor: c.author || "Share • Learn • Excel",
-      loginMobileTitle: c.title,
-      loginMobileAuthor: c.author || "Share • Learn • Excel",
-      loginHeadline: c.headline,
-      loginBadgeTagline: c.tagline,
-      sidebarBrandAuthor: c.author || "Share • Learn • Excel"
+      loginBrandAuthor: c.author || "by Gagan.S",
+      loginHeadline: c.headline || "Free study material, made for students",
+      sidebarBrandAuthor: c.author || "by Gagan.S",
+      topbarBrandAuthor: c.author || "by Gagan.S"
     };
     Object.entries(map).forEach(([id, val]) => {
       const node = document.getElementById(id);
@@ -360,6 +364,28 @@
       credits: 4,
       units: []
     };
+  }
+
+  const SEMESTERS = ["1", "2", "3", "4", "5", "6", "7", "8"];
+
+  function getSubjectSemester(code) {
+    const subj = getSubject(code);
+    if (subj?.semester) return String(subj.semester).replace(/\D+/g, "") || "3";
+    const m = String(code || "").match(/(\d)/);
+    const d = m ? Number(m[1]) : 3;
+    return d >= 1 && d <= 8 ? String(d) : "3";
+  }
+
+  function getItemSemester(item) {
+    if (item?.semester) return String(item.semester).replace(/\D+/g, "") || "3";
+    return getSubjectSemester(item?.subjectCode);
+  }
+
+  function semesterOptionsHtml(selected = "ALL", allLabel = "All Semesters") {
+    return [
+      `<option value="ALL" ${selected === "ALL" ? "selected" : ""}>${esc(allLabel)}</option>`,
+      ...SEMESTERS.map((n) => `<option value="${n}" ${String(selected) === n ? "selected" : ""}>Sem ${n}</option>`)
+    ].join("");
   }
 
   function subjectChipHtml(code, useLabel = false) {
@@ -579,8 +605,9 @@
     { id: "upload",      label: "Upload",             icon: "upload-cloud", action: "open-upload-modal" },
     { id: "feed",        label: "Browse Assignments", icon: "search" },
     { id: "downloads",   label: "My Downloads",       icon: "download",     action: "show-downloads" },
-    { id: "bookmarks",   label: "Bookmarks",          icon: "bookmark",     action: "go-bookmarks" },
-    { id: "exams",       label: "Schedule",           icon: "calendar" }
+    { id: "bookmarks",   label: "Bookmarks",          icon: "bookmark",      action: "go-bookmarks" },
+    { id: "exams",       label: "Schedule",           icon: "calendar" },
+    { id: "pyq",         label: "PYQ",                icon: "external-link", href: "https://career-shiksha.com/previous-year-paper/" }
   ];
 
   const NAV_MANAGE = [
@@ -633,8 +660,6 @@
 
     document.getElementById("topAvatarInitials").textContent = getInitials(state.user.name);
     document.getElementById("topProfileName").textContent = state.user.name;
-    const subEl = document.getElementById("topProfileSub");
-    if (subEl) subEl.textContent = isCR() ? "Admin / CR • Sem 3" : "B.Tech CY • Sem 3";
     document.getElementById("collapseIconWrap").innerHTML = window.UI.icon("panel-left", { size: 17 });
     document.getElementById("topSearchIcon").innerHTML = window.UI.icon("search", { size: 16 });
     document.getElementById("topUploadIcon").innerHTML = window.UI.icon("upload", { size: 15 });
@@ -658,6 +683,14 @@
     updateTopThemeIcon(resolvedTheme);
 
     const renderNavBtn = (item) => {
+      if (item.href) {
+        return `
+          <a href="${esc(item.href)}" target="_blank" rel="noopener noreferrer" data-external-nav="true" class="sidebar-nav-btn" title="${item.label}">
+            ${window.UI.icon(item.icon, { size: 18 })}
+            <span class="sidebar-label truncate">${item.label}</span>
+          </a>
+        `;
+      }
       const active =
         (item.id === "bookmarks" && state.route === "feed" && state.feedCategory === "saved") ||
         (item.id !== "bookmarks" && (state.route === item.id || (state.route === "detail" && item.id === "assignments"))) &&
@@ -844,7 +877,10 @@
 
     const filteredRows = [...sharedList]
       .filter((s) => state.homeSubject === "ALL" || s.subjectCode === state.homeSubject)
+      .filter((s) => state.homeSem === "ALL" || getItemSemester(s) === String(state.homeSem))
       .sort((a, b) => {
+        if (state.homeSort === "sem-asc") return Number(getItemSemester(a)) - Number(getItemSemester(b));
+        if (state.homeSort === "sem-desc") return Number(getItemSemester(b)) - Number(getItemSemester(a));
         if (state.homeSort === "helpful") {
           return ((b.helpfulCount || 0) + (state.helpfulIds.has(b.id) ? 1 : 0)) -
                  ((a.helpfulCount || 0) + (state.helpfulIds.has(a.id) ? 1 : 0));
@@ -1008,12 +1044,17 @@
             </button>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="homeSemFilter" class="sort-pill-select" aria-label="Filter by semester">
+              ${semesterOptionsHtml(state.homeSem)}
+            </select>
             <span class="text-xs text-muted font-medium">Sort by:</span>
             <select id="homeSortSelect" class="sort-pill-select" aria-label="Sort assignments">
               <option value="latest" ${state.homeSort === "latest" ? "selected" : ""}>Latest First</option>
               <option value="helpful" ${state.homeSort === "helpful" ? "selected" : ""}>Most Helpful</option>
               <option value="title" ${state.homeSort === "title" ? "selected" : ""}>Title A–Z</option>
+              <option value="sem-asc" ${state.homeSort === "sem-asc" ? "selected" : ""}>Semester (1 → 8)</option>
+              <option value="sem-desc" ${state.homeSort === "sem-desc" ? "selected" : ""}>Semester (8 → 1)</option>
             </select>
           </div>
         </div>
@@ -1057,6 +1098,10 @@
       renderHome();
     });
 
+    document.getElementById("homeSemFilter")?.addEventListener("change", (e) => {
+      state.homeSem = e.target.value;
+      renderHome();
+    });
     document.getElementById("homeSortSelect")?.addEventListener("change", (e) => {
       state.homeSort = e.target.value;
       renderHome();
@@ -1073,6 +1118,7 @@
         else if (["solved", "notes", "practical", "paper"].includes(state.feedCategory) && s.category !== state.feedCategory) return false;
 
         if (state.feedSubject !== "ALL" && s.subjectCode !== state.feedSubject) return false;
+        if (state.feedSem !== "ALL" && getItemSemester(s) !== String(state.feedSem)) return false;
         if (q) {
           const subj = getSubject(s.subjectCode);
           const hay = [s.title, s.description, s.uploaderName, s.rollNo, s.subjectCode, subj.name, s.fileName].join(" ").toLowerCase();
@@ -1081,6 +1127,8 @@
         return true;
       })
       .sort((a, b) => {
+        if (state.feedSort === "sem-asc") return Number(getItemSemester(a)) - Number(getItemSemester(b));
+        if (state.feedSort === "sem-desc") return Number(getItemSemester(b)) - Number(getItemSemester(a));
         if (state.feedSort === "helpful") {
           const hA = (a.helpfulCount || 0) + (state.helpfulIds.has(a.id) ? 1 : 0);
           const hB = (b.helpfulCount || 0) + (state.helpfulIds.has(b.id) ? 1 : 0);
@@ -1144,6 +1192,9 @@
             ${tabs.map((t) => `<button type="button" data-feed-cat="${t.key}" class="filter-pill ${state.feedCategory === t.key ? "is-active" : ""}">${t.label}</button>`).join("")}
           </div>
           <div class="flex items-center gap-2 flex-wrap">
+            <select id="feedSemSelect" class="sort-pill-select" aria-label="Filter by semester">
+              ${semesterOptionsHtml(state.feedSem)}
+            </select>
             <select id="feedSubjectSelect" class="sort-pill-select" aria-label="Filter by subject">
               <option value="ALL" ${state.feedSubject === "ALL" ? "selected" : ""}>All Subjects</option>
               ${state.subjects.map((s) => `<option value="${s.code}" ${state.feedSubject === s.code ? "selected" : ""}>${s.code} — ${esc(s.shortName)}</option>`).join("")}
@@ -1152,6 +1203,8 @@
               <option value="newest" ${state.feedSort === "newest" ? "selected" : ""}>Newest First</option>
               <option value="helpful" ${state.feedSort === "helpful" ? "selected" : ""}>Most Helpful</option>
               <option value="title" ${state.feedSort === "title" ? "selected" : ""}>Title (A–Z)</option>
+              <option value="sem-asc" ${state.feedSort === "sem-asc" ? "selected" : ""}>Semester (1 → 8)</option>
+              <option value="sem-desc" ${state.feedSort === "sem-desc" ? "selected" : ""}>Semester (8 → 1)</option>
             </select>
           </div>
         </div>
@@ -1163,7 +1216,7 @@
           </div>
           <div class="flex items-center gap-3 shrink-0">
             <span id="feedCountLabel" class="text-xs font-medium text-muted"></span>
-            ${state.feedSearch || state.feedSubject !== "ALL" || state.feedCategory !== "all"
+            ${state.feedSearch || state.feedSubject !== "ALL" || state.feedSem !== "ALL" || state.feedCategory !== "all"
               ? `<button type="button" data-action="clear-feed-filters" class="section-link text-xs">Clear filters</button>`
               : ""}
           </div>
@@ -1177,6 +1230,10 @@
 
     document.getElementById("feedSearchInput")?.addEventListener("input", (e) => {
       state.feedSearch = e.target.value;
+      renderFeedResults();
+    });
+    document.getElementById("feedSemSelect")?.addEventListener("change", (e) => {
+      state.feedSem = e.target.value;
       renderFeedResults();
     });
     document.getElementById("feedSubjectSelect")?.addEventListener("change", (e) => {
@@ -1195,6 +1252,7 @@
     return state.assignments
       .filter((a) => {
         if (state.filterSubject !== "ALL" && a.subjectCode !== state.filterSubject) return false;
+        if (state.filterSem !== "ALL" && getItemSemester(a) !== String(state.filterSem)) return false;
         const meta = getDueMeta(a);
         if (state.filterStatus !== "all" && meta.statusKey !== state.filterStatus) return false;
         if (q) {
@@ -1204,7 +1262,11 @@
         }
         return true;
       })
-      .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+      .sort((a, b) => {
+        if (state.filterSort === "sem-asc") return Number(getItemSemester(a)) - Number(getItemSemester(b));
+        if (state.filterSort === "sem-desc") return Number(getItemSemester(b)) - Number(getItemSemester(a));
+        return new Date(a.dueDate) - new Date(b.dueDate);
+      });
   }
 
   function renderAssignments() {
@@ -1235,11 +1297,18 @@
           <div class="chip-row">
             ${chips.map((c) => `<button type="button" data-filter-status="${c.key}" class="filter-pill ${state.filterStatus === c.key ? "is-active" : ""}">${c.label}</button>`).join("")}
           </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-muted font-medium">Subject:</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="assignmentsSemSelect" class="sort-pill-select" aria-label="Filter by semester">
+              ${semesterOptionsHtml(state.filterSem)}
+            </select>
             <select id="assignmentsSubjectSelect" class="sort-pill-select" aria-label="Filter by subject">
               <option value="ALL" ${state.filterSubject === "ALL" ? "selected" : ""}>All Subjects</option>
               ${state.subjects.map((s) => `<option value="${s.code}" ${state.filterSubject === s.code ? "selected" : ""}>${s.code} — ${esc(s.shortName)}</option>`).join("")}
+            </select>
+            <select id="assignmentsSortSelect" class="sort-pill-select" aria-label="Sort assignments">
+              <option value="dueDate" ${state.filterSort === "dueDate" ? "selected" : ""}>Sort: Due Date</option>
+              <option value="sem-asc" ${state.filterSort === "sem-asc" ? "selected" : ""}>Semester (1 → 8)</option>
+              <option value="sem-desc" ${state.filterSort === "sem-desc" ? "selected" : ""}>Semester (8 → 1)</option>
             </select>
           </div>
         </div>
@@ -1277,8 +1346,16 @@
         : window.UI.EmptyState({ icon: "file-text", title: "No matching assignments", description: "Try a different search term.", ctaLabel: "Clear filters", ctaAttrs: 'data-action="clear-filters"' });
     });
 
+    document.getElementById("assignmentsSemSelect")?.addEventListener("change", (e) => {
+      state.filterSem = e.target.value;
+      renderAssignments();
+    });
     document.getElementById("assignmentsSubjectSelect")?.addEventListener("change", (e) => {
       state.filterSubject = e.target.value;
+      renderAssignments();
+    });
+    document.getElementById("assignmentsSortSelect")?.addEventListener("change", (e) => {
+      state.filterSort = e.target.value;
       renderAssignments();
     });
   }
@@ -1436,12 +1513,19 @@
     const doneCount = state.practicals.filter((p) => p.done).length;
     const pct = total ? Math.round((doneCount / total) * 100) : 0;
 
-    const filtered = state.practicals.filter((p) => {
-      if (state.practicalSubject !== "ALL" && p.subjectCode !== state.practicalSubject) return false;
-      if (state.practicalStatus === "done" && !p.done) return false;
-      if (state.practicalStatus === "pending" && p.done) return false;
-      return true;
-    });
+    const filtered = state.practicals
+      .filter((p) => {
+        if (state.practicalSubject !== "ALL" && p.subjectCode !== state.practicalSubject) return false;
+        if (state.practicalSem !== "ALL" && getItemSemester(p) !== String(state.practicalSem)) return false;
+        if (state.practicalStatus === "done" && !p.done) return false;
+        if (state.practicalStatus === "pending" && p.done) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        if (state.practicalSort === "sem-asc") return Number(getItemSemester(a)) - Number(getItemSemester(b));
+        if (state.practicalSort === "sem-desc") return Number(getItemSemester(b)) - Number(getItemSemester(a));
+        return 0;
+      });
 
     const pracSubjects = ["ALL", ...new Set(state.practicals.map((p) => p.subjectCode))];
     const statusTabs = [
@@ -1534,10 +1618,17 @@
               </button>
             `).join("")}
           </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-muted font-medium">Subject:</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="pracSemSelect" class="sort-pill-select" aria-label="Filter practicals by semester">
+              ${semesterOptionsHtml(state.practicalSem)}
+            </select>
             <select id="pracSubjectSelect" class="sort-pill-select" aria-label="Filter practicals by subject">
               ${pracSubjects.map((code) => `<option value="${code}" ${state.practicalSubject === code ? "selected" : ""}>${code === "ALL" ? "All Subjects" : `${code} — ${esc(getSubject(code).shortName)}`}</option>`).join("")}
+            </select>
+            <select id="pracSortSelect" class="sort-pill-select" aria-label="Sort practicals">
+              <option value="default" ${state.practicalSort === "default" ? "selected" : ""}>Sort: Default</option>
+              <option value="sem-asc" ${state.practicalSort === "sem-asc" ? "selected" : ""}>Semester (1 → 8)</option>
+              <option value="sem-desc" ${state.practicalSort === "sem-desc" ? "selected" : ""}>Semester (8 → 1)</option>
             </select>
           </div>
         </div>
@@ -1552,8 +1643,16 @@
       </section>
     `;
 
+    document.getElementById("pracSemSelect")?.addEventListener("change", (e) => {
+      state.practicalSem = e.target.value;
+      renderPracticals();
+    });
     document.getElementById("pracSubjectSelect")?.addEventListener("change", (e) => {
       state.practicalSubject = e.target.value;
+      renderPracticals();
+    });
+    document.getElementById("pracSortSelect")?.addEventListener("change", (e) => {
+      state.practicalSort = e.target.value;
       renderPracticals();
     });
   }
@@ -2040,7 +2139,7 @@
             <div class="flex items-center justify-between gap-3">
               <div>
                 <div class="text-sm font-semibold">Syllabus Reference</div>
-                <div class="text-xs text-muted">View all 5 units for CY301–CY305.</div>
+                <div class="text-xs text-muted">View updated unit-wise subject syllabus.</div>
               </div>
               ${window.UI.Button({ label: "Open Syllabus", variant: "ghost", size: "sm", icon: "book-open", attrs: 'id="btnProfileSyllabus"' })}
             </div>
@@ -2162,14 +2261,14 @@
                 <p class="admin-section-desc">Applies across Login, Sidebar, Browser Tab, and mobile views.</p>
               </div>
               <div class="grid grid-cols-1 sm-grid-2 gap-4">
-                ${window.UI.Input({ id: "cfgTitle", label: "Website Name", value: c.title, placeholder: "NOTSS BY GAGAN SURYAWANSHI", required: true })}
-                ${window.UI.Input({ id: "cfgAuthor", label: "Author / Subtitle", value: c.author, placeholder: "Share • Learn • Excel", required: true })}
-                ${window.UI.Input({ id: "cfgTagline", label: "Semester Badge Tagline", value: c.tagline, placeholder: "LNCT • Cyber Security • RGPV 3rd Sem", required: true })}
-                ${window.UI.Input({ id: "cfgBranchLine", label: "Sidebar Branch Label", value: c.branchLine, placeholder: "Cyber Security • 3rd Sem", required: true })}
-                ${window.UI.Input({ id: "cfgCollege", label: "College / University", value: c.college, placeholder: "LNCT Bhopal", required: true })}
-                ${window.UI.Input({ id: "cfgClassCode", label: "Class Code", value: c.classCode, placeholder: "LNCT-CY-SEM3", required: true })}
+                ${window.UI.Input({ id: "cfgTitle", label: "Website Name", value: c.title, placeholder: "FreeMarks", required: true })}
+                ${window.UI.Input({ id: "cfgAuthor", label: "Credit / Subtitle", value: c.author, placeholder: "by Gagan.S", required: true })}
+                ${window.UI.Input({ id: "cfgTagline", label: "Tagline (Settings)", value: c.tagline, placeholder: "Free study material, made for students" })}
+                ${window.UI.Input({ id: "cfgBranchLine", label: "Branch / Stream (Data)", value: c.branchLine, placeholder: "Optional branch filter label" })}
+                ${window.UI.Input({ id: "cfgCollege", label: "Institution (Data)", value: c.college, placeholder: "Optional institution name" })}
+                ${window.UI.Input({ id: "cfgClassCode", label: "Class Code", value: c.classCode, placeholder: "FM-CLASS", required: true })}
               </div>
-              ${window.UI.Input({ id: "cfgHeadline", label: "Login Page Headline", value: c.headline, placeholder: "Together We Learn Better!", required: true })}
+              ${window.UI.Input({ id: "cfgHeadline", label: "Login Page Headline", value: c.headline, placeholder: "Free study material, made for students", required: true })}
             </div>
 
             <div class="stack-3 pt-4 border-t">
@@ -2229,10 +2328,10 @@
             </div>
             <div class="admin-preview-shell stack-4">
               <div class="flex items-center gap-3">
-                <img src="assets/unishare-logo.svg" alt="" class="brand-mark-sm" />
+                <img src="assets/freemarks-logo.svg" alt="" class="brand-mark-sm" />
                 <div class="min-w-0">
                   <div id="previewBrandName" class="text-base font-bold truncate" style="color:#FFFFFF;">${esc(c.title)}</div>
-                  <div id="previewBrandAuthor" class="text-xs truncate" style="color:#9DB1E3;">${esc(c.author || "Share • Learn • Excel")}</div>
+                  <div id="previewBrandAuthor" class="text-xs truncate" style="color:#9DB1E3;">${esc(c.author || "by Gagan.S")}</div>
                 </div>
               </div>
               <div class="stack-2">
@@ -2250,7 +2349,7 @@
                 </div>
               </div>
               <div class="pt-3 border-t flex items-center justify-between gap-2" style="border-color:rgba(255,255,255,0.12);">
-                <span id="previewClassCode" class="text-xs font-mono truncate" style="color:#9DB1E3;">${esc(c.classCode || "LNCT-CY-SEM3")}</span>
+                <span id="previewClassCode" class="text-xs font-mono truncate" style="color:#9DB1E3;">${esc(c.classCode || "FM-CLASS")}</span>
                 <span id="previewDot" class="ui-badge" style="background:rgba(255,255,255,0.14);color:#FFFFFF;">Active</span>
               </div>
             </div>
@@ -2265,10 +2364,16 @@
               <h2 class="admin-section-title">Add New Subject</h2>
               <p class="admin-section-desc">Appears immediately across dropdowns, filters, and the syllabus viewer.</p>
             </div>
-            <div class="admin-subject-grid">
+            <div class="admin-inline-grid">
               ${window.UI.Input({ id: "newSubjCode", label: "Code", placeholder: "CY306", required: true })}
               ${window.UI.Input({ id: "newSubjName", label: "Full Name", placeholder: "Cyber Law", required: true })}
               ${window.UI.Input({ id: "newSubjShort", label: "Short Name", placeholder: "Cyber Law", required: true })}
+              <div class="ui-field">
+                <label for="newSubjSem" class="ui-label">Semester</label>
+                <select id="newSubjSem" class="ui-select">
+                  ${SEMESTERS.map((n) => `<option value="${n}" ${n === "3" ? "selected" : ""}>Sem ${n}</option>`).join("")}
+                </select>
+              </div>
               ${window.UI.Button({ label: "Add Subject", variant: "primary", type: "submit", icon: "plus" })}
             </div>
           </form>
@@ -2276,13 +2381,19 @@
           <div class="unishare-list-card">
             ${state.subjects.map((s) => `
               <form data-edit-subject="${esc(s.code)}" class="unishare-list-row">
-                <div class="admin-subject-grid w-full">
+                <div class="admin-inline-grid w-full">
                   <div class="flex flex-col gap-1.5">
                     <span class="ui-label">Code</span>
                     <div>${subjectChipHtml(s.code)}</div>
                   </div>
                   ${window.UI.Input({ id: `sName-${s.code}`, label: "Subject Name", value: s.name, required: true })}
                   ${window.UI.Input({ id: `sShort-${s.code}`, label: "Short Name", value: s.shortName || "", required: true })}
+                  <div class="ui-field">
+                    <label for="sSem-${esc(s.code)}" class="ui-label">Semester</label>
+                    <select id="sSem-${esc(s.code)}" class="ui-select">
+                      ${SEMESTERS.map((n) => `<option value="${n}" ${getSubjectSemester(s.code) === n ? "selected" : ""}>Sem ${n}</option>`).join("")}
+                    </select>
+                  </div>
                   <div class="flex items-center gap-2 shrink-0">
                     ${window.UI.Button({ label: "Save", variant: "secondary", size: "sm", icon: "save", type: "submit" })}
                     ${window.UI.Button({ variant: "ghost", size: "icon", icon: "trash-2", attrs: `data-del-subject="${esc(s.code)}" aria-label="Delete ${esc(s.code)}" title="Delete subject"` })}
@@ -2308,7 +2419,7 @@
                   ${state.subjects.map((s) => `<option value="${esc(s.code)}">${esc(s.code)}</option>`).join("")}
                 </select>
               </div>
-              ${window.UI.Input({ id: "newExTitle", label: "Exam Title", placeholder: "Mid-Sem / RGPV Theory", required: true })}
+              ${window.UI.Input({ id: "newExTitle", label: "Exam Title", placeholder: "Mid-Sem / Theory Exam", required: true })}
               ${window.UI.Input({ id: "newExDate", type: "date", label: "Exam Date", required: true })}
               ${window.UI.Input({ id: "newExRoom", label: "Room / Hall", placeholder: "Main Exam Hall A", required: true })}
               ${window.UI.Button({ label: "Add Exam", variant: "primary", type: "submit", icon: "plus" })}
@@ -2337,7 +2448,7 @@
             : window.UI.EmptyState({
                 icon: "calendar",
                 title: "No exams scheduled yet",
-                description: "Add mid-sem, practical viva, or RGPV theory dates above."
+                description: "Add mid-sem, practical viva, or theory exam dates above."
               })}
         </div>
       `;
@@ -2456,15 +2567,15 @@
     // Live preview updates as admin types or picks custom color
     document.getElementById("cfgTitle")?.addEventListener("input", (e) => {
       const node = document.getElementById("previewBrandName");
-      if (node) node.textContent = e.target.value.trim() || "NOTSS BY GAGAN SURYAWANSHI";
+      if (node) node.textContent = e.target.value.trim() || "FreeMarks";
     });
     document.getElementById("cfgAuthor")?.addEventListener("input", (e) => {
       const node = document.getElementById("previewBrandAuthor");
-      if (node) node.textContent = e.target.value.trim() || "Share • Learn • Excel";
+      if (node) node.textContent = e.target.value.trim() || "by Gagan.S";
     });
     document.getElementById("cfgClassCode")?.addEventListener("input", (e) => {
       const node = document.getElementById("previewClassCode");
-      if (node) node.textContent = e.target.value.trim() || "LNCT-CY-SEM3";
+      if (node) node.textContent = e.target.value.trim() || "FM-CLASS";
     });
     document.getElementById("cfgCustomColor")?.addEventListener("input", (e) => {
       state.siteConfig.primaryColor = e.target.value;
@@ -2479,12 +2590,12 @@
       e.preventDefault();
       state.siteConfig = {
         ...state.siteConfig,
-        title: document.getElementById("cfgTitle").value.trim() || "NOTSS BY GAGAN SURYAWANSHI",
-        author: document.getElementById("cfgAuthor").value.trim() || "Share • Learn • Excel",
+        title: document.getElementById("cfgTitle").value.trim() || "FreeMarks",
+        author: document.getElementById("cfgAuthor").value.trim() || "by Gagan.S",
         tagline: document.getElementById("cfgTagline").value.trim(),
         branchLine: document.getElementById("cfgBranchLine").value.trim(),
         college: document.getElementById("cfgCollege").value.trim(),
-        classCode: document.getElementById("cfgClassCode").value.trim() || "LNCT-CY-SEM3",
+        classCode: document.getElementById("cfgClassCode").value.trim() || "FM-CLASS",
         headline: document.getElementById("cfgHeadline").value.trim(),
         primaryColor: document.getElementById("cfgCustomColor").value || state.siteConfig.primaryColor,
         showPracticals: document.getElementById("cfgShowPracticals").checked,
@@ -2500,12 +2611,13 @@
       const code = document.getElementById("newSubjCode").value.trim().toUpperCase();
       const name = document.getElementById("newSubjName").value.trim();
       const shortName = document.getElementById("newSubjShort").value.trim() || name.split(" ").slice(0, 2).join(" ");
+      const semester = document.getElementById("newSubjSem")?.value || "3";
       if (!code || !name) return;
       if (state.subjects.some((s) => s.code === code)) {
         window.UI.Toast.error(`${code} already exists`);
         return;
       }
-      state.subjects.push({ code, name, shortName, credits: 4, units: [] });
+      state.subjects.push({ code, name, shortName, semester, credits: 4, units: [] });
       saveSubjects();
       applySiteConfigToDom();
       window.UI.Toast.success(`Added subject ${code}`);
@@ -2518,9 +2630,10 @@
         const code = form.dataset.editSubject;
         const name = document.getElementById(`sName-${code}`).value.trim();
         const shortName = document.getElementById(`sShort-${code}`).value.trim();
+        const semester = document.getElementById(`sSem-${code}`)?.value || getSubjectSemester(code);
         if (!name || !shortName) return;
         state.subjects = state.subjects.map((s) =>
-          s.code === code ? { ...s, name, shortName } : s
+          s.code === code ? { ...s, name, shortName, semester } : s
         );
         saveSubjects();
         applySiteConfigToDom();
@@ -2720,6 +2833,7 @@
         id,
         ownerId: "me",
         subjectCode: modal.element.querySelector("#upSubject").value,
+        semester: getSubjectSemester(modal.element.querySelector("#upSubject").value),
         assignmentId: linkedId,
         category: modal.element.querySelector("#upCategory").value,
         title: modal.element.querySelector("#upTitle").value.trim(),
@@ -3005,7 +3119,7 @@
       { label: "Assignments", hint: "Deadlines & question papers", icon: "file-text", run: () => navigate("assignments") },
       { label: "Practical Records", hint: "Lab PDFs", icon: "flask-conical", run: () => navigate("practicals") },
       { label: "Exam Schedule", hint: "Calendar", icon: "calendar", run: () => navigate("exams") },
-      { label: "RGPV Syllabus", hint: "All 5 units", icon: "book-open", run: () => openSyllabusModal("CY301") },
+      { label: "Subject Syllabus", hint: "All 5 units", icon: "book-open", run: () => openSyllabusModal("CY301") },
       { label: "Toggle Light / Dark Mode", hint: "Appearance", icon: "sun", run: () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark") },
       ...state.subjects.map((s) => ({
         label: `Filter Class Feed: ${s.code}`,
@@ -3257,8 +3371,8 @@
 
     const modal = window.UI.Modal.open({
       id: "syllabus-modal",
-      title: "RGPV 3rd Sem Syllabus",
-      subtitle: "B.Tech Cyber Security • Units I–V",
+      title: "Subject Syllabus",
+      subtitle: "Updated unit-wise syllabus • Units I–V",
       bodyHtml: buildHtml(initialCode)
     });
 
@@ -3641,7 +3755,10 @@
       }
 
       const actionBtn = e.target.closest("[data-action]");
-      if (!actionBtn) return;
+      if (!actionBtn) {
+        if (e.target.closest("[data-external-nav]")) closeMobileSidebar();
+        return;
+      }
       if (actionBtn.closest("#desktopSidebar")) closeMobileSidebar();
       const { action, id } = actionBtn.dataset;
 
@@ -3737,12 +3854,14 @@
       } else if (action === "clear-filters") {
         state.filterStatus = "all";
         state.filterSubject = "ALL";
+        state.filterSem = "ALL";
         state.searchQuery = "";
         document.getElementById("globalSearchInput").value = "";
         renderAssignments();
       } else if (action === "clear-feed-filters") {
         state.feedCategory = "all";
         state.feedSubject = "ALL";
+        state.feedSem = "ALL";
         state.feedSearch = "";
         document.getElementById("globalSearchInput").value = "";
         renderFeed();
@@ -3760,12 +3879,12 @@
         exportFile(`window.LNCT_DATA = ${JSON.stringify(buildExportPayload(), null, 2)};\n`, "data.js", "application/javascript");
         window.UI.Toast.success("Exported data.js");
       } else if (action === "export-json") {
-        exportFile(JSON.stringify({ ...buildExportPayload(), siteConfig: state.siteConfig }, null, 2), "assignment-hub-backup.json", "application/json");
+        exportFile(JSON.stringify({ ...buildExportPayload(), siteConfig: state.siteConfig }, null, 2), "freemarks-backup.json", "application/json");
         window.UI.Toast.success("Backup JSON downloaded");
       } else if (action === "import-json") {
         document.getElementById("importJsonInput").click();
       } else if (action === "reset-data") {
-        if (confirm("Reset assignments to default RGPV 3rd Sem list?")) {
+        if (confirm("Reset assignments to default list?")) {
           localStorage.removeItem(KEYS.ASSIGNMENTS);
           state.assignments = structuredClone(window.LNCT_DATA.assignments);
           renderCurrentScreen();

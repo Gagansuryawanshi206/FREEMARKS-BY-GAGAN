@@ -1,8 +1,8 @@
 window.LNCT_DATA = {
   meta: {
-    title: "NOTSS BY GAGAN SURYAWANSHI",
-    author: "Gagan Suryawanshi",
-    college: "Lakshmi Narain College of Technology (LNCT)",
+    title: "FreeMarks",
+    author: "by Gagan.S",
+    college: "LNCT Bhopal",
     branch: "B.Tech Cyber Security",
     semester: "3rd Semester",
     university: "RGPV",
@@ -13,6 +13,7 @@ window.LNCT_DATA = {
       code: "CY301",
       name: "Technical Communication",
       shortName: "Tech Comm",
+      semester: "3",
       credits: 4,
       faculty: "Prof. Ananya Sharma",
       badgeClass: "badge-indigo",
@@ -28,6 +29,7 @@ window.LNCT_DATA = {
       code: "CY302",
       name: "Fundamentals of Cryptography",
       shortName: "Cryptography",
+      semester: "3",
       credits: 4,
       faculty: "Prof. Rajesh Verma",
       badgeClass: "badge-cyan",
@@ -43,6 +45,7 @@ window.LNCT_DATA = {
       code: "CY303",
       name: "Data Structures",
       shortName: "Data Structures",
+      semester: "3",
       credits: 4,
       faculty: "Prof. Neha Tiwari",
       badgeClass: "badge-emerald",
@@ -58,6 +61,7 @@ window.LNCT_DATA = {
       code: "CY304",
       name: "Digital Systems",
       shortName: "Digital Systems",
+      semester: "3",
       credits: 4,
       faculty: "Prof. Vivek Dubey",
       badgeClass: "badge-amber",
@@ -73,6 +77,7 @@ window.LNCT_DATA = {
       code: "CY305",
       name: "Object Oriented Programming & Methodology",
       shortName: "OOPM",
+      semester: "3",
       credits: 4,
       faculty: "Prof. Pooja Saxena",
       badgeClass: "badge-rose",
@@ -283,11 +288,11 @@ window.LNCT_DATA = {
     }
   ],
   exams: [
-    { id: "ex-1", subjectCode: "CY301", title: "Mid-Sem Test II — Technical Communication", date: "2026-12-15T10:00", room: "LNCT Block B • Room 204", type: "Mid-Sem" },
-    { id: "ex-2", subjectCode: "CY302", title: "Mid-Sem Test II — Fundamentals of Cryptography", date: "2026-12-17T10:00", room: "LNCT Cyber Lab 1", type: "Mid-Sem" },
+    { id: "ex-1", subjectCode: "CY301", title: "Mid-Sem Test II — Technical Communication", date: "2026-12-15T10:00", room: "Block B • Room 204", type: "Mid-Sem" },
+    { id: "ex-2", subjectCode: "CY302", title: "Mid-Sem Test II — Fundamentals of Cryptography", date: "2026-12-17T10:00", room: "Cyber Lab 1", type: "Mid-Sem" },
     { id: "ex-3", subjectCode: "CY303", title: "Practical Viva — Data Structures", date: "2026-12-21T11:30", room: "CSE Lab 03", type: "Practical" },
-    { id: "ex-4", subjectCode: "CY304", title: "RGPV End-Sem Theory — Digital Systems", date: "2026-12-28T10:00", room: "Main Exam Hall A", type: "RGPV End-Sem" },
-    { id: "ex-5", subjectCode: "CY305", title: "RGPV End-Sem Theory — OOP & Methodology", date: "2026-12-30T10:00", room: "Main Exam Hall A", type: "RGPV End-Sem" }
+    { id: "ex-4", subjectCode: "CY304", title: "End-Sem Theory — Digital Systems", date: "2026-12-28T10:00", room: "Main Exam Hall A", type: "End-Sem" },
+    { id: "ex-5", subjectCode: "CY305", title: "End-Sem Theory — OOP & Methodology", date: "2026-12-30T10:00", room: "Main Exam Hall A", type: "End-Sem" }
   ],
   sharedSubmissions: [
     {
