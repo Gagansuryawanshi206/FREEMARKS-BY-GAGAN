@@ -40,7 +40,7 @@
 
   const state = {
     user: null, // { name, rollNo, role: "student" | "cr", guest?: boolean }
-    route: "home", // home | feed | assignments | detail | practicals | exams | cr | admin | profile
+    route: "home", // home | feed | assignments | detail | practicals | cr | admin | profile
     detailAssignmentId: null,
     siteConfig: {},
     uploadPerms: {},
@@ -608,7 +608,6 @@
     { id: "feed",        label: "Browse Assignments", icon: "search" },
     { id: "downloads",   label: "My Downloads",       icon: "download",     action: "show-downloads" },
     { id: "bookmarks",   label: "Bookmarks",          icon: "bookmark",      action: "go-bookmarks" },
-    { id: "exams",       label: "Schedule",           icon: "calendar" },
     { id: "pyq",         label: "PYQ",                icon: "external-link", href: "https://career-shiksha.com/previous-year-paper/" }
   ];
 
@@ -708,7 +707,6 @@
 
     const primaryItems = NAV_PRIMARY.filter((it) => {
       if (it.id === "practicals" && state.siteConfig.showPracticals === false) return false;
-      if (it.id === "exams" && state.siteConfig.showExams === false) return false;
       return true;
     });
 
@@ -756,7 +754,6 @@
       assignments: "Assignments",
       detail: "Assignment Detail",
       practicals: "Practicals",
-      exams: "Schedule",
       cr: "CR Console",
       admin: "Site Editor",
       profile: "Profile & Settings"
@@ -905,7 +902,7 @@
           <div class="flex items-center gap-3.5 min-w-0 flex-1">
             ${fileTypeBadgeHtml(sub.fileType || detectFileType(sub.fileName, sub.fileUrl))}
             <div class="min-w-0 flex-1">
-              <button type="button" data-action="view-submission" data-id="${esc(sub.id)}" class="text-sm font-bold text-left truncate" style="background:none;border:none;padding:0;cursor:pointer;color:var(--text-primary);max-width:100%;">
+              <button type="button" data-action="view-submission" data-id="${esc(sub.id)}" class="row-title-btn text-sm font-bold text-left truncate">
                 ${esc(sub.title)}
               </button>
               <div class="text-xs text-muted mt-1 flex items-center gap-2.5 flex-wrap">
@@ -1032,9 +1029,9 @@
               <span>All Assignments</span>
             </button>
 
-            <label class="filter-pill ${state.homeSubject !== "ALL" ? "is-active" : ""}" style="padding-right:12px;">
+            <label class="filter-pill ${state.homeSubject !== "ALL" ? "is-active" : ""}" style="padding-right:14px;">
               ${window.UI.icon("book-open", { size: 15 })}
-              <select id="homeSubjectFilter" aria-label="Filter by subject" style="border:none;background:transparent;color:inherit;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;outline:none;">
+              <select id="homeSubjectFilter" class="filter-pill-select" aria-label="Filter by subject">
                 <option value="ALL" style="color:#0F172A;" ${state.homeSubject === "ALL" ? "selected" : ""}>By Subject</option>
                 ${state.subjects.map((s) => `<option value="${s.code}" style="color:#0F172A;" ${state.homeSubject === s.code ? "selected" : ""}>${s.shortName}</option>`).join("")}
               </select>
@@ -1659,110 +1656,6 @@
     });
   }
 
-  // ---------- SCREEN 7: SCHEDULE / EXAM CALENDAR ----------
-  function renderExams() {
-    const el = document.getElementById("view-exams");
-    const year = state.calendarMonth.getFullYear();
-    const month = state.calendarMonth.getMonth();
-    const monthLabel = state.calendarMonth.toLocaleString("en-IN", { month: "long", year: "numeric" });
-    const firstDay = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const today = new Date();
-
-    const eventDays = {};
-    state.exams.forEach((ex) => {
-      const d = new Date(ex.date);
-      if (d.getFullYear() === year && d.getMonth() === month) {
-        eventDays[d.getDate()] = eventDays[d.getDate()] || [];
-        eventDays[d.getDate()].push({ type: "exam" });
-      }
-    });
-    state.assignments.forEach((asg) => {
-      const d = new Date(asg.dueDate);
-      if (d.getFullYear() === year && d.getMonth() === month) {
-        eventDays[d.getDate()] = eventDays[d.getDate()] || [];
-        eventDays[d.getDate()].push({ type: "asg" });
-      }
-    });
-
-    const cells = [];
-    for (let i = 0; i < firstDay; i++) cells.push(`<div style="height:58px;"></div>`);
-    for (let day = 1; day <= daysInMonth; day++) {
-      const evs = eventDays[day] || [];
-      const hasExam = evs.some((e) => e.type === "exam");
-      const hasAsg = evs.some((e) => e.type === "asg");
-      const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === day;
-      cells.push(`
-        <div class="cal-cell ${isToday ? "is-today" : ""}">
-          <span class="text-xs font-semibold" style="color:${isToday ? "var(--color-primary)" : "var(--text-primary)"};">${day}</span>
-          <div class="flex gap-1">
-            ${hasExam ? '<span style="width:7px;height:7px;border-radius:50%;background:var(--color-danger);" title="Exam"></span>' : ""}
-            ${hasAsg ? '<span style="width:7px;height:7px;border-radius:50%;background:var(--color-primary);" title="Assignment Due"></span>' : ""}
-          </div>
-        </div>
-      `);
-    }
-
-    const upcomingExams = [...state.exams].sort((a, b) => new Date(a.date) - new Date(b.date));
-
-    el.innerHTML = `
-      <div>
-        <h1 class="page-title">Schedule &amp; Exams</h1>
-        <p class="page-subtitle">Monthly calendar of assignment deadlines, viva dates, and exams.</p>
-      </div>
-
-      <div class="grid grid-cols-1 lg-grid-5 gap-6">
-        <div class="ui-card p-5 lg-col-span-3 stack-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold">${monthLabel}</h2>
-            <div class="flex items-center gap-1">
-              <button type="button" id="btnPrevMonth" class="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" aria-label="Previous month">${window.UI.icon("chevron-left", { size: 17 })}</button>
-              <button type="button" id="btnNextMonth" class="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" aria-label="Next month">${window.UI.icon("chevron-right", { size: 17 })}</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-medium text-muted">
-            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-          </div>
-          <div class="grid grid-cols-7 gap-1.5">${cells.join("")}</div>
-          <div class="flex items-center gap-4 text-xs text-muted pt-2 border-t">
-            <span class="inline-flex items-center gap-1.5"><span style="width:8px;height:8px;border-radius:50%;background:var(--color-danger);"></span>Exam</span>
-            <span class="inline-flex items-center gap-1.5"><span style="width:8px;height:8px;border-radius:50%;background:var(--color-primary);"></span>Assignment Due</span>
-          </div>
-        </div>
-
-        <div class="lg-col-span-2 stack-3">
-          <h2 class="text-base font-bold">Upcoming Exams</h2>
-          ${upcomingExams.map((ex) => {
-            const days = Math.ceil((new Date(ex.date) - new Date()) / (1000 * 60 * 60 * 24));
-            const label = days < 0 ? "Done" : days === 0 ? "Today" : `${days}d left`;
-            return `
-              <div class="ui-card p-4 stack-2">
-                <div class="flex items-center justify-between gap-2">
-                  ${subjectChipHtml(ex.subjectCode)}
-                  ${window.UI.Badge({ label, tone: days < 0 ? "neutral" : days <= 5 ? "warning" : "info", dot: true })}
-                </div>
-                <div class="text-sm font-bold">${esc(ex.title)}</div>
-                <div class="flex items-center justify-between gap-2 text-xs text-muted">
-                  <span>${esc(formatDate(ex.date))}</span>
-                  <span>${esc(ex.room)}</span>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      </div>
-    `;
-
-    document.getElementById("btnPrevMonth")?.addEventListener("click", () => {
-      state.calendarMonth = new Date(year, month - 1, 1);
-      renderExams();
-    });
-    document.getElementById("btnNextMonth")?.addEventListener("click", () => {
-      state.calendarMonth = new Date(year, month + 1, 1);
-      renderExams();
-    });
-  }
-
   // ---------- SCREEN 8: CR CONSOLE ----------
   function renderCRDashboard() {
     const el = document.getElementById("view-cr");
@@ -2247,7 +2140,6 @@
     const tabs = [
       { key: "branding", label: "Site & Theme",             icon: "sliders-horizontal" },
       { key: "subjects", label: "Subjects",                 icon: "book-open" },
-      { key: "exams",    label: "Exams",                    icon: "calendar" },
       { key: "content",  label: "Assignments & Practicals", icon: "layers" },
       { key: "backup",   label: "Publish & Reset",          icon: "download" }
     ];
@@ -2300,16 +2192,6 @@
                   </div>
                   <span class="toggle-switch">
                     <input id="cfgShowPracticals" type="checkbox" ${c.showPracticals !== false ? "checked" : ""} />
-                    <span class="toggle-slider"></span>
-                  </span>
-                </label>
-                <label class="toggle-row">
-                  <div>
-                    <div class="text-sm font-semibold">Show Schedule tab</div>
-                    <div class="text-xs text-muted">Display exam calendar and upcoming deadline countdowns.</div>
-                  </div>
-                  <span class="toggle-switch">
-                    <input id="cfgShowExams" type="checkbox" ${c.showExams !== false ? "checked" : ""} />
                     <span class="toggle-slider"></span>
                   </span>
                 </label>
@@ -2406,54 +2288,6 @@
           </div>
         </div>
       `;
-    } else if (state.adminTab === "exams") {
-      panel = `
-        <div class="stack-5">
-          <form id="adminAddExamForm" class="ui-card p-6 stack-4">
-            <div>
-              <h2 class="admin-section-title">Add Exam / Viva Date</h2>
-              <p class="admin-section-desc">Shown inside the Schedule calendar and upcoming countdown cards (default 10:00 AM).</p>
-            </div>
-            <div class="admin-inline-grid">
-              <div class="ui-field">
-                <label for="newExSubj" class="ui-label">Subject</label>
-                <select id="newExSubj" class="ui-select">
-                  ${state.subjects.map((s) => `<option value="${esc(s.code)}">${esc(s.code)}</option>`).join("")}
-                </select>
-              </div>
-              ${window.UI.Input({ id: "newExTitle", label: "Exam Title", placeholder: "Mid-Sem / Theory Exam", required: true })}
-              ${window.UI.Input({ id: "newExDate", type: "date", label: "Exam Date", required: true })}
-              ${window.UI.Input({ id: "newExRoom", label: "Room / Hall", placeholder: "Main Exam Hall A", required: true })}
-              ${window.UI.Button({ label: "Add Exam", variant: "primary", type: "submit", icon: "plus" })}
-            </div>
-          </form>
-
-          ${state.exams.length
-            ? `<div class="unishare-list-card">
-                ${state.exams.map((ex, idx) => `
-                  <div class="unishare-list-row animate-stagger" style="--stagger-i:${idx};">
-                    <div class="flex items-center gap-3 min-w-0 flex-1">
-                      ${subjectChipHtml(ex.subjectCode)}
-                      <div class="min-w-0 flex-1">
-                        <div class="text-sm font-bold truncate">${esc(ex.title)}</div>
-                        <div class="text-xs text-muted mt-0.5 flex items-center gap-2 flex-wrap">
-                          <span class="inline-flex items-center gap-1">${window.UI.icon("calendar", { size: 12 })} ${esc(formatDate(ex.date))}</span>
-                          <span>•</span>
-                          <span>${esc(ex.room || "TBA")}</span>
-                        </div>
-                      </div>
-                    </div>
-                    ${window.UI.Button({ label: "Delete", variant: "ghost", size: "sm", icon: "trash-2", attrs: `data-del-exam="${esc(ex.id)}"` })}
-                  </div>
-                `).join("")}
-              </div>`
-            : window.UI.EmptyState({
-                icon: "calendar",
-                title: "No exams scheduled yet",
-                description: "Add mid-sem, practical viva, or theory exam dates above."
-              })}
-        </div>
-      `;
     } else if (state.adminTab === "content") {
       panel = `
         <div class="grid grid-cols-1 lg-grid-2 gap-4">
@@ -2520,7 +2354,7 @@
           <div class="ui-card p-6 stack-4">
             <div>
               <h2 class="admin-section-title">Publish Updates &amp; Full Backup</h2>
-              <p class="admin-section-desc">Export your complete edited portal (branding, subjects, assignments, practicals, exams) into a fresh <code>data.js</code> or JSON backup.</p>
+              <p class="admin-section-desc">Export your complete edited portal (branding, subjects, assignments, practicals) into a fresh <code>data.js</code> or JSON backup.</p>
             </div>
             <div class="flex items-center gap-3 flex-wrap">
               ${window.UI.Button({ label: "Export Full data.js", variant: "primary", icon: "download", attrs: 'data-action="export-data"' })}
@@ -2532,7 +2366,7 @@
           <div class="danger-zone-card flex items-center justify-between gap-4 flex-wrap">
             <div>
               <h2 class="admin-section-title" style="color:var(--color-danger-text);">Danger Zone</h2>
-              <p class="admin-section-desc">Reset only assignments, or wipe branding, subjects, assignments, practicals, and exams back to defaults.</p>
+              <p class="admin-section-desc">Reset only assignments, or wipe branding, subjects, assignments, and practicals back to defaults.</p>
             </div>
             <div class="flex items-center gap-2.5 flex-wrap">
               ${window.UI.Button({ label: "Reset Assignments", variant: "secondary", size: "sm", attrs: 'data-action="reset-data"' })}
@@ -2550,7 +2384,7 @@
             <h1 class="page-title">Admin Site Editor</h1>
             ${window.UI.Badge({ label: "Admin Only", tone: "primary", dot: true })}
           </div>
-          <p class="page-subtitle">Edit website branding, theme color, subjects, exams, assignments &amp; practicals.</p>
+          <p class="page-subtitle">Edit website branding, theme color, subjects, assignments &amp; practicals.</p>
         </div>
       </div>
 
@@ -2600,8 +2434,7 @@
         classCode: document.getElementById("cfgClassCode").value.trim() || "FM-CLASS",
         headline: document.getElementById("cfgHeadline").value.trim(),
         primaryColor: document.getElementById("cfgCustomColor").value || state.siteConfig.primaryColor,
-        showPracticals: document.getElementById("cfgShowPracticals").checked,
-        showExams: document.getElementById("cfgShowExams").checked
+        showPracticals: document.getElementById("cfgShowPracticals").checked
       };
       saveSiteConfig();
       window.UI.Toast.success("Website settings saved!");
@@ -2642,35 +2475,17 @@
         window.UI.Toast.success(`Updated ${code}`);
       });
     });
-
-    document.getElementById("adminAddExamForm")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const dateVal = document.getElementById("newExDate").value;
-      const title = document.getElementById("newExTitle").value.trim();
-      const room = document.getElementById("newExRoom").value.trim();
-      if (!dateVal || !title) return;
-      state.exams.push({
-        id: `ex-${Date.now()}`,
-        subjectCode: document.getElementById("newExSubj").value,
-        title,
-        date: `${dateVal}T10:00`,
-        room,
-        type: "Exam"
-      });
-      saveExams();
-      window.UI.Toast.success("Exam added to calendar!");
-      renderAdminEditor();
-    });
   }
 
   function renderCurrentScreen() {
+    if (state.route === "exams") state.route = "home";
     if (state.user && (state.route === "cr" || state.route === "admin") && !isCR()) {
       state.route = "home";
     }
     renderChrome();
     if (!state.user) return;
 
-    const views = ["home", "feed", "assignments", "detail", "practicals", "exams", "cr", "admin", "profile"];
+    const views = ["home", "feed", "assignments", "detail", "practicals", "cr", "admin", "profile"];
     views.forEach((v) => {
       document.getElementById(`view-${v}`)?.classList.toggle("hidden", state.route !== v);
     });
@@ -2680,7 +2495,6 @@
     else if (state.route === "assignments") renderAssignments();
     else if (state.route === "detail") renderAssignmentDetail();
     else if (state.route === "practicals") renderPracticals();
-    else if (state.route === "exams") renderExams();
     else if (state.route === "cr") renderCRDashboard();
     else if (state.route === "admin") renderAdminEditor();
     else if (state.route === "profile") renderProfile();
@@ -2776,19 +2590,20 @@
           ${window.UI.icon("info", { size: 14 })}
           <span>Uploaded files are saved in your browser storage for instant offline viewing. Use a Google Drive link or CR JSON export to sync across separate devices.</span>
         </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2 border-t">
-          ${window.UI.Button({ label: "Cancel", variant: "ghost", attrs: "data-modal-close" })}
-          ${window.UI.Button({ label: "Publish", variant: "primary", type: "submit", icon: "upload" })}
-        </div>
       </form>
+    `;
+
+    const footerHtml = `
+      ${window.UI.Button({ label: "Cancel", variant: "ghost", attrs: "data-modal-close" })}
+      ${window.UI.Button({ label: "Publish", variant: "primary", type: "submit", icon: "upload", attrs: 'form="studentUploadForm"' })}
     `;
 
     const modal = window.UI.Modal.open({
       id: "student-upload-modal",
       title: "Upload",
       subtitle: "Share your file with your class",
-      bodyHtml
+      bodyHtml,
+      footerHtml
     });
 
     dropzone.bind(modal.element);
@@ -3120,7 +2935,6 @@
       { label: "Overview Home", hint: "Dashboard", icon: "home", run: () => navigate("home") },
       { label: "Assignments", hint: "Deadlines & question papers", icon: "file-text", run: () => navigate("assignments") },
       { label: "Practical Records", hint: "Lab PDFs", icon: "flask-conical", run: () => navigate("practicals") },
-      { label: "Exam Schedule", hint: "Calendar", icon: "calendar", run: () => navigate("exams") },
       { label: "Subject Syllabus", hint: "All 5 units", icon: "book-open", run: () => openSyllabusModal("CY301") },
       { label: "Toggle Light / Dark Mode", hint: "Appearance", icon: "sun", run: () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark") },
       ...state.subjects.map((s) => ({
@@ -3713,16 +3527,6 @@
           window.UI.Toast.success(`Deleted ${code}`);
           renderAdminEditor();
         }
-        return;
-      }
-
-      const delExamBtn = e.target.closest("[data-del-exam]");
-      if (delExamBtn) {
-        const exId = delExamBtn.dataset.delExam;
-        state.exams = state.exams.filter((x) => x.id !== exId);
-        saveExams();
-        window.UI.Toast.success("Exam removed");
-        renderAdminEditor();
         return;
       }
 
