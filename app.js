@@ -146,9 +146,11 @@
   }
 
   function updateTopThemeIcon(resolvedTheme) {
+    const iconHtml = window.UI.icon(resolvedTheme === "dark" ? "sun" : "moon", { size: 17 });
     const el = document.getElementById("topThemeIcon");
-    if (!el) return;
-    el.innerHTML = window.UI.icon(resolvedTheme === "dark" ? "sun" : "moon", { size: 17 });
+    if (el) el.innerHTML = iconHtml;
+    const loginIcon = document.getElementById("loginThemeIcon");
+    if (loginIcon) loginIcon.innerHTML = iconHtml;
   }
 
   // ---------- State Persistence ----------
@@ -262,7 +264,7 @@
     }
 
     state.sidebarCollapsed = localStorage.getItem(KEYS.SIDEBAR_COLLAPSED) === "true";
-    const savedTheme = localStorage.getItem(KEYS.THEME) || "light";
+    const savedTheme = localStorage.getItem(KEYS.THEME) || "dark";
     applyTheme(savedTheme);
     applySiteConfigToDom();
   }
@@ -649,10 +651,12 @@
       loginEl.classList.remove("hidden");
       shellEl.classList.add("hidden");
       mobileNav.classList.add("hidden");
+      window.FreeMarksLoginBg?.syncVisibility();
       return;
     }
 
     loginEl.classList.add("hidden");
+    window.FreeMarksLoginBg?.syncVisibility();
     shellEl.classList.remove("hidden");
     mobileNav.classList.remove("hidden");
 
@@ -3327,6 +3331,10 @@
       const current = document.documentElement.getAttribute("data-theme");
       applyTheme(current === "dark" ? "light" : "dark");
       renderCurrentScreen();
+    });
+    document.getElementById("btnLoginTheme")?.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
     });
 
     document.getElementById("btnTopUpload")?.addEventListener("click", () => openUploadAssignmentModal());
