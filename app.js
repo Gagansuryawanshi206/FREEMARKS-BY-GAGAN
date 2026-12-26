@@ -371,7 +371,6 @@
       code,
       name: code,
       shortName: code,
-      faculty: "Faculty",
       credits: 4,
       units: []
     };
@@ -1267,7 +1266,7 @@
         if (state.filterStatus !== "all" && meta.statusKey !== state.filterStatus) return false;
         if (q) {
           const subj = getSubject(a.subjectCode);
-          const hay = [a.subjectCode, subj.name, a.unit, a.title, a.description, a.faculty].join(" ").toLowerCase();
+          const hay = [a.subjectCode, subj.name, a.unit, a.title, a.description].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1326,7 +1325,7 @@
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <div class="input-icon-wrap flex-1" style="min-width:220px;">
             <span class="input-icon-lead">${window.UI.icon("search", { size: 15 })}</span>
-            <input id="assignmentsSearchInput" type="search" value="${esc(state.searchQuery)}" class="ui-input input-with-lead" placeholder="Search by subject, unit, title, or faculty..." />
+            <input id="assignmentsSearchInput" type="search" value="${esc(state.searchQuery)}" class="ui-input input-with-lead" placeholder="Search by subject, assignment name, or topic..." />
           </div>
           <span class="text-xs font-medium text-muted shrink-0">Showing ${list.length} assignment${list.length === 1 ? "" : "s"}</span>
         </div>
@@ -1438,8 +1437,8 @@
               <div class="text-sm font-semibold mt-1">${esc(formatDate(a.dueDate))}</div>
             </div>
             <div>
-              <div class="text-xs text-muted">Faculty &amp; Marks</div>
-              <div class="text-sm font-semibold mt-1">${esc(a.faculty || subj.faculty)} (${a.marks || 10} Marks)</div>
+              <div class="text-xs text-muted">Marks</div>
+              <div class="text-sm font-semibold mt-1">${a.marks || 10} Marks</div>
             </div>
           </div>
 
@@ -2976,7 +2975,7 @@
     window.UI.Modal.open({
       id: "pdf-preview-modal",
       title: esc(`${a.unit}${a.title ? ` — ${a.title}` : ""}`),
-      subtitle: `Due: ${formatDate(a.dueDate)} • ${esc(a.faculty || subj.faculty)}`,
+      subtitle: `Due: ${formatDate(a.dueDate)} • ${esc(subj.name)}`,
       badgeHtml: subjectChipHtml(a.subjectCode),
       size: "lg",
       flushBody: true,
@@ -3058,6 +3057,7 @@
     let selectedFile = null;
     const defSubject = editItem?.subjectCode || (state.filterSubject !== "ALL" ? state.filterSubject : "CY302");
     const opts = ["Assignment 1", "Assignment 2", "Assignment 3", "Assignment 4"];
+    const defUnit = editItem?.unit || "Assignment 1";
     const defDate = editItem?.dueDate ? editItem.dueDate.slice(0, 10) : new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
 
     const dropzone = window.UI.FileDropzone({
@@ -3081,18 +3081,16 @@
                 ${state.subjects.map((s) => `<option value="${s.code}" ${defSubject === s.code ? "selected" : ""}>${s.code} — ${esc(s.shortName)}</option>`).join("")}
               </select>
             </div>
-            <div class="ui-field">
-              <label for="crUnit" class="ui-label">Assignment</label>
-              <select id="crUnit" class="ui-select">
-                ${opts.map((o) => `<option value="${o}" ${editItem?.unit === o ? "selected" : ""}>${o}</option>`).join("")}
-              </select>
+            ${window.UI.Input({ id: "crDueDate", type: "date", label: "Due Date", value: defDate, required: true })}
+          </div>
+          <div class="ui-field">
+            <label for="crUnit" class="ui-label">Assignment Name</label>
+            <input id="crUnit" type="text" class="ui-input" value="${esc(defUnit)}" placeholder="e.g. Assignment 1 or Custom Name" required />
+            <div class="chip-row mt-1.5">
+              ${opts.map((o) => `<button type="button" data-unit-preset="${esc(o)}" class="filter-chip ${defUnit === o ? "is-active" : ""}" style="min-height:28px;padding:0 10px;font-size:11.5px;">${o}</button>`).join("")}
             </div>
           </div>
           ${window.UI.Input({ id: "crTitle", label: "Title / Topic", value: editItem?.title || "", placeholder: "e.g. AES & Block Cipher Modes" })}
-          <div class="grid grid-cols-1 sm-grid-2 gap-3">
-            ${window.UI.Input({ id: "crDueDate", type: "date", label: "Due Date", value: defDate, required: true })}
-            ${window.UI.Input({ id: "crFaculty", label: "Faculty", value: editItem?.faculty || getSubject(defSubject).faculty })}
-          </div>
           <div class="stack-2 pt-2 border-t">
             <div class="ui-label">Question PDF</div>
             ${dropzone.html}
@@ -3106,6 +3104,21 @@
       `
     });
     dropzone.bind(modal.element);
+
+    const unitInput = modal.element.querySelector("#crUnit");
+    const syncUnitChips = () => {
+      const val = unitInput.value.trim();
+      modal.element.querySelectorAll("[data-unit-preset]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.unitPreset === val);
+      });
+    };
+    unitInput?.addEventListener("input", syncUnitChips);
+    modal.element.querySelectorAll("[data-unit-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        unitInput.value = btn.dataset.unitPreset;
+        syncUnitChips();
+      });
+    });
 
     modal.element.querySelector("#crAssignmentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -3126,12 +3139,11 @@
       const record = {
         id,
         subjectCode,
-        unit: modal.element.querySelector("#crUnit").value,
+        unit: modal.element.querySelector("#crUnit").value.trim() || "Assignment 1",
         title: modal.element.querySelector("#crTitle").value.trim(),
         description: editItem?.description || "",
         dueDate: `${modal.element.querySelector("#crDueDate").value.slice(0, 10)}T10:00`,
         marks: editItem?.marks || 10,
-        faculty: modal.element.querySelector("#crFaculty").value.trim() || getSubject(subjectCode).faculty,
         pdfUrl,
         pdfName,
         pdfBlobKey,
@@ -3267,7 +3279,7 @@
           </div>
           <div>
             <div class="text-sm font-bold">${esc(subj.name)}</div>
-            <div class="text-xs text-muted">${esc(subj.faculty)} • ${subj.credits} Credits</div>
+            <div class="text-xs text-muted">${esc(subj.code)} • ${subj.credits} Credits</div>
           </div>
           <div class="stack-2">
             ${(subj.units || []).map((u) => `
