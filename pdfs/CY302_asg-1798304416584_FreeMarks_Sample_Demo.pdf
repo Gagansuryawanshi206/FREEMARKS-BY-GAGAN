@@ -1,0 +1,68 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1115 >>
+stream
+BT
+/F2 16 Tf
+50 775 Td
+(FreeMarks by Gagan.S - Live Sample PDF Demo) Tj
+/F2 12 Tf
+0 -26 Td
+(CY302: Cryptography Quick Revision & Mode Summary) Tj
+/F1 10 Tf
+0 -18 Td
+(Share * Learn * Excel | Sample Uploaded Study Resource) Tj
+0 -14 Td
+(---------------------------------------------------------------------------------------) Tj
+/F1 11 Tf
+0 -24 Td
+(1. One-Time Pad \(OTP\): Provides perfect secrecy when key length >= message length) Tj
+0 -18 Td
+(   and the random key is never reused.) Tj
+0 -12 Td
+(2. Block Cipher Modes: ECB \(no diffusion across identical blocks\), CBC \(uses IV) Tj
+0 -18 Td
+(   + chaining\), CTR \(turns block cipher into parallel stream cipher\), GCM \(AEAD\).) Tj
+0 -12 Td
+(3. Cryptographic Hash Functions: Require preimage resistance, second-preimage) Tj
+0 -18 Td
+(   resistance, and collision resistance \(Birthday bound ~ 2^\(n/2\)\).) Tj
+0 -12 Td
+(4. Public-Key Exchange: Diffie-Hellman relies on CDH/DDH hardness; RSA security) Tj
+0 -18 Td
+(   relies on factoring large semiprimes \(n = p * q\).) Tj
+0 -28 Td
+/F1 9 Tf
+(Uploaded to FreeMarks Live Site | Ready for Preview & Download) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000001418 00000 n 
+0000001488 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1563
+%%EOF
