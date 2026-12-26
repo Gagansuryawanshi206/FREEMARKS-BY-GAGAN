@@ -1,5 +1,5 @@
 window.LNCT_DATA = {
-  "dataVersion": "2026-12-26T16:53:42.716Z",
+  "dataVersion": "2026-12-26T17:00:18.989Z",
   "meta": {
     "title": "FreeMarks",
     "author": "by Gagan.S",
@@ -179,6 +179,19 @@ window.LNCT_DATA = {
     }
   ],
   "assignments": [
+    {
+      "id": "asg-1798304416584",
+      "subjectCode": "CY302",
+      "unit": "Assignment 2",
+      "title": "",
+      "description": "",
+      "dueDate": "2026-12-31T10:00",
+      "marks": 10,
+      "faculty": "Prof. Rajesh Verma",
+      "pdfUrl": "pdfs/CY302_asg-1798304416584_FreeMarks_Sample_Demo.pdf",
+      "pdfName": "FreeMarks_Sample_Demo.pdf",
+      "createdAt": "2026-12-26T17:00:16.663Z"
+    },
     {
       "id": "cy302-a1",
       "subjectCode": "CY302",
