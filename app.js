@@ -3394,13 +3394,17 @@
   }
 
   async function ghApiFetch(cfg, method, path, bodyObj = null) {
+    const cleanToken = String(cfg.token || "").replace(/\s+/g, "");
     const headers = {
       "Accept": "application/vnd.github+json",
-      "Authorization": `Bearer ${cfg.token.trim()}`,
+      "Authorization": `Bearer ${cleanToken}`,
       "X-GitHub-Api-Version": "2022-11-28"
     };
     if (bodyObj) headers["Content-Type"] = "application/json";
-    const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${path}`, {
+    const cleanPath = String(path || "").replace(/^\/+/, "");
+    const baseUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+    const url = cleanPath ? `${baseUrl}/${cleanPath}` : baseUrl;
+    const res = await fetch(url, {
       method,
       headers,
       body: bodyObj ? JSON.stringify(bodyObj) : undefined
@@ -3537,7 +3541,7 @@
         owner: modal.element.querySelector("#ghOwner").value.trim(),
         repo: modal.element.querySelector("#ghRepo").value.trim(),
         branch: modal.element.querySelector("#ghBranch").value.trim() || "main",
-        token: modal.element.querySelector("#ghToken").value.trim(),
+        token: modal.element.querySelector("#ghToken").value.replace(/\s+/g, ""),
         autoSync: modal.element.querySelector("#ghAutoSyncToggle").checked
       };
       if (!next.token) {

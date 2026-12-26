@@ -1,5 +1,5 @@
 window.LNCT_DATA = {
-  dataVersion: "2026-12-25T17:15:00.000Z",
+  dataVersion: "2026-12-25T17:32:00.000Z",
   meta: {
     title: "FreeMarks",
     author: "by Gagan.S",
@@ -296,6 +296,25 @@ window.LNCT_DATA = {
     { id: "ex-5", subjectCode: "CY305", title: "End-Sem Theory — OOP & Methodology", date: "2026-12-30T10:00", room: "Main Exam Hall A", type: "End-Sem" }
   ],
   sharedSubmissions: [
+    {
+      id: "sub-sample-demo",
+      subjectCode: "CY302",
+      semester: "3",
+      assignmentId: "",
+      category: "notes",
+      title: "Sample Notes — Cryptography Quick Revision Sheet",
+      description: "Live demo sample PDF hosted on GitHub so anyone opening FreeMarks can preview and download it.",
+      uploaderName: "Gagan.S",
+      rollNo: "",
+      uploadedAt: "2026-12-25T23:00:00",
+      fileName: "FreeMarks_Sample_Demo.pdf",
+      fileType: "pdf",
+      fileSize: "1.6 KB",
+      fileUrl: "pdfs/FreeMarks_Sample_Demo.pdf",
+      visibility: "public",
+      helpfulCount: 1,
+      comments: []
+    },
     {
       id: "sub-cy302-01",
       subjectCode: "CY302",
