@@ -883,10 +883,6 @@
     const firstName = currentUserName().split(" ")[0];
     const sharedList = visibleSharedSubmissions();
     const totalCount = state.assignments.length;
-    const officialPreview = state.assignments
-      .filter((a) => state.homeSubject === "ALL" || a.subjectCode === state.homeSubject)
-      .filter((a) => state.homeSem === "ALL" || getItemSemester(a) === String(state.homeSem))
-      .slice(0, 4);
 
     const filteredRows = [...sharedList]
       .filter((s) => state.homeSubject === "ALL" || s.subjectCode === state.homeSubject)
@@ -1034,29 +1030,8 @@
         </div>
       </section>
 
-      <!-- Official Assignments Preview (synced with Assignments tab) -->
-      ${officialPreview.length ? `
-        <section class="stack-3">
-          <div class="flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <h2 class="text-base font-bold">Official Assignments</h2>
-              <p class="text-xs text-muted">Latest deadlines &amp; question papers from the Assignments board.</p>
-            </div>
-            <button type="button" data-nav="assignments" class="ui-btn ui-btn-ghost ui-btn-sm">
-              <span>View all (${totalCount})</span>
-              ${window.UI.icon("arrow-right", { size: 14 })}
-            </button>
-          </div>
-          <div class="unishare-list-card">${officialPreview.map((a, i) => renderAssignmentRow(a, i)).join("")}</div>
-        </section>
-      ` : ""}
-
       <!-- Whisper-Soft Filter Pill Bar + Sort -->
       <section class="stack-3">
-        <div>
-          <h2 class="text-base font-bold">Class Uploads &amp; Study Notes</h2>
-          <p class="text-xs text-muted">Shared PDFs, notes, solved assignments, and lab records.</p>
-        </div>
         <div class="unishare-filter-bar">
           <div class="chip-row">
             <button type="button" data-home-filter="all" class="filter-pill ${state.homeFilter === "all" && state.homeSubject === "ALL" ? "is-active" : ""}">
@@ -3195,7 +3170,7 @@
       saveAssignments();
       if (state.route === "cr") state.crTab = "assignments";
       modal.close();
-      const whereMsg = `${record.subjectCode} ${record.unit} saved to Assignments & Dashboard`;
+      const whereMsg = `${record.subjectCode} ${record.unit} saved under the Assignments tab`;
       if (isCR() && isGhAutoSyncReady()) {
         if (selectedFile) {
           window.UI.Toast.info(`${whereMsg} — uploading PDF to GitHub...`);
