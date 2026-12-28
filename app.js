@@ -883,6 +883,10 @@
     const firstName = currentUserName().split(" ")[0];
     const sharedList = visibleSharedSubmissions();
     const totalCount = state.assignments.length;
+    const officialPreview = state.assignments
+      .filter((a) => state.homeSubject === "ALL" || a.subjectCode === state.homeSubject)
+      .filter((a) => state.homeSem === "ALL" || getItemSemester(a) === String(state.homeSem))
+      .slice(0, 4);
 
     const filteredRows = [...sharedList]
       .filter((s) => state.homeSubject === "ALL" || s.subjectCode === state.homeSubject)
@@ -1030,8 +1034,29 @@
         </div>
       </section>
 
+      <!-- Official Assignments Preview (synced with Assignments tab) -->
+      ${officialPreview.length ? `
+        <section class="stack-3">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <h2 class="text-base font-bold">Official Assignments</h2>
+              <p class="text-xs text-muted">Latest deadlines &amp; question papers from the Assignments board.</p>
+            </div>
+            <button type="button" data-nav="assignments" class="ui-btn ui-btn-ghost ui-btn-sm">
+              <span>View all (${totalCount})</span>
+              ${window.UI.icon("arrow-right", { size: 14 })}
+            </button>
+          </div>
+          <div class="unishare-list-card">${officialPreview.map((a, i) => renderAssignmentRow(a, i)).join("")}</div>
+        </section>
+      ` : ""}
+
       <!-- Whisper-Soft Filter Pill Bar + Sort -->
       <section class="stack-3">
+        <div>
+          <h2 class="text-base font-bold">Class Uploads &amp; Study Notes</h2>
+          <p class="text-xs text-muted">Shared PDFs, notes, solved assignments, and lab records.</p>
+        </div>
         <div class="unishare-filter-bar">
           <div class="chip-row">
             <button type="button" data-home-filter="all" class="filter-pill ${state.homeFilter === "all" && state.homeSubject === "ALL" ? "is-active" : ""}">
@@ -2667,6 +2692,11 @@
       let fileType = "pdf";
 
       if (selectedFile) {
+        const sizeErr = validateGhUploadFile(selectedFile);
+        if (sizeErr && isCR() && isGhAutoSyncReady()) {
+          window.UI.Toast.error(sizeErr);
+          return;
+        }
         fileBlobKey = `upload-${id}`;
         fileName = selectedFile.name;
         fileSize = formatFileSize(selectedFile.size);
@@ -3128,9 +3158,19 @@
       const pdfUrl = modal.element.querySelector("#crPdfUrl").value.trim();
 
       if (selectedFile) {
+        const sizeErr = validateGhUploadFile(selectedFile);
+        if (sizeErr && isCR() && isGhAutoSyncReady()) {
+          window.UI.Toast.error(sizeErr);
+          return;
+        }
         pdfBlobKey = `pdf-${id}`;
         pdfName = selectedFile.name;
-        await savePdfBlob(pdfBlobKey, selectedFile);
+        try {
+          await savePdfBlob(pdfBlobKey, selectedFile);
+        } catch (_) {
+          window.UI.Toast.error("Could not store PDF in browser storage (file may be too large).");
+          return;
+        }
       } else if (pdfUrl && !pdfName) {
         pdfName = pdfUrl.split("/").pop() || `${id}.pdf`;
       }
@@ -3153,24 +3193,30 @@
       if (editItem) state.assignments = state.assignments.map((x) => (x.id === id ? record : x));
       else state.assignments.unshift(record);
       saveAssignments();
+      if (state.route === "cr") state.crTab = "assignments";
       modal.close();
+      const whereMsg = `${record.subjectCode} ${record.unit} saved to Assignments & Dashboard`;
       if (isCR() && isGhAutoSyncReady()) {
         if (selectedFile) {
-          window.UI.Toast.info("Saved locally — uploading assignment PDF to GitHub...");
+          window.UI.Toast.info(`${whereMsg} — uploading PDF to GitHub...`);
           maybeSyncFileAndDataToGitHub({
             file: selectedFile,
             prefix: `${record.subjectCode}_${id}`,
             commitMsg: `${editItem ? "Update" : "Add"} assignment ${record.subjectCode} ${record.unit}`,
+            actionRoute: state.route === "assignments" ? "" : "assignments",
             onRepoPath: (repoPath) => {
               state.assignments = state.assignments.map((x) => (x.id === id ? { ...x, pdfUrl: repoPath } : x));
               saveAssignments();
             }
           });
         } else {
-          maybeSyncDataOnlyToGitHub(`${editItem ? "Update" : "Add"} assignment ${record.subjectCode} ${record.unit}`);
+          window.UI.Toast.success(whereMsg);
+          maybeSyncDataOnlyToGitHub(`${editItem ? "Update" : "Add"} assignment ${record.subjectCode} ${record.unit}`, {
+            actionRoute: state.route === "assignments" ? "" : "assignments"
+          });
         }
       } else {
-        window.UI.Toast.success(editItem ? "Assignment updated" : "Assignment published");
+        window.UI.Toast.success(whereMsg);
       }
       renderCurrentScreen();
     });
@@ -3223,9 +3269,19 @@
       const pdfUrl = modal.element.querySelector("#pracPdfUrl").value.trim();
 
       if (selectedFile) {
+        const sizeErr = validateGhUploadFile(selectedFile);
+        if (sizeErr && isCR() && isGhAutoSyncReady()) {
+          window.UI.Toast.error(sizeErr);
+          return;
+        }
         pdfBlobKey = `prac-${id}`;
         pdfName = selectedFile.name;
-        await savePdfBlob(pdfBlobKey, selectedFile);
+        try {
+          await savePdfBlob(pdfBlobKey, selectedFile);
+        } catch (_) {
+          window.UI.Toast.error("Could not store PDF in browser storage (file may be too large).");
+          return;
+        }
       } else if (pdfUrl && !pdfName) {
         pdfName = pdfUrl.split("/").pop() || `${id}.pdf`;
       }
@@ -3351,7 +3407,85 @@
     token: "",
     autoSync: true
   };
+  const GH_MAX_FILE_BYTES = 20 * 1024 * 1024;
+  const GH_REQUEST_TIMEOUT_MS = 60000;
   let ghSyncQueue = Promise.resolve();
+  const ghSyncState = {
+    activeCount: 0,
+    phase: "idle", // idle | syncing | success | error
+    label: "",
+    detail: "",
+    actionRoute: "",
+    hideTimer: null
+  };
+
+  function validateGhUploadFile(file) {
+    if (!file) return "No file selected.";
+    if (file.size === 0) return `"${file.name}" is empty (0 bytes).`;
+    if (file.size > GH_MAX_FILE_BYTES) {
+      return `"${file.name}" is ${formatFileSize(file.size)} — GitHub upload limit is 20 MB. Please compress it or paste a Google Drive link instead.`;
+    }
+    return "";
+  }
+
+  function updateGhSyncStatusUi() {
+    const pill = document.getElementById("ghSyncStatusPill");
+    const banner = document.getElementById("ghSyncBanner");
+    const st = ghSyncState;
+    const isActive = st.activeCount > 0;
+    const phase = isActive ? "syncing" : st.phase;
+
+    if (pill) {
+      if (phase === "idle") {
+        pill.className = "gh-sync-pill hidden";
+        pill.innerHTML = "";
+      } else if (phase === "syncing") {
+        const countLabel = st.activeCount > 1 ? ` (${st.activeCount})` : "";
+        pill.className = "gh-sync-pill is-syncing";
+        pill.innerHTML = `${window.UI.icon("upload-cloud", { size: 14, className: "gh-sync-spin" })}<span class="gh-sync-pill-text">Syncing to GitHub${countLabel}...</span>`;
+      } else if (phase === "success") {
+        pill.className = "gh-sync-pill is-success";
+        pill.innerHTML = `${window.UI.icon("check-circle-2", { size: 14 })}<span class="gh-sync-pill-text">Synced</span>`;
+      } else if (phase === "error") {
+        pill.className = "gh-sync-pill is-error";
+        pill.innerHTML = `${window.UI.icon("alert-circle", { size: 14 })}<span class="gh-sync-pill-text">Sync error</span>`;
+      }
+    }
+
+    if (banner) {
+      if (phase === "idle") {
+        banner.className = "gh-sync-banner hidden";
+        banner.innerHTML = "";
+      } else {
+        const iconName = phase === "syncing" ? "upload-cloud" : phase === "success" ? "check-circle-2" : "alert-circle";
+        const msg = phase === "syncing"
+          ? `${st.label || "Syncing changes to GitHub..."} — please keep this tab open until complete.`
+          : st.detail || (phase === "success" ? "Synced to GitHub! Live for everyone in ~30s." : "GitHub sync failed.");
+        const routeBtn = phase !== "error" && st.actionRoute === "assignments" && state.route !== "assignments"
+          ? `<button type="button" data-action="go-gh-banner-route" class="ui-btn ui-btn-secondary ui-btn-sm">View in Assignments</button>`
+          : "";
+        const closeBtn = phase !== "syncing"
+          ? `<button type="button" data-action="dismiss-gh-banner" class="ui-btn ui-btn-ghost ui-btn-sm" aria-label="Dismiss status">${window.UI.icon("x", { size: 14 })}</button>`
+          : "";
+        banner.className = `gh-sync-banner is-${phase}`;
+        banner.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            ${window.UI.icon(iconName, { size: 16, className: phase === "syncing" ? "gh-sync-spin" : "" })}
+            <span class="min-w-0" style="word-break:break-word;">${esc(msg)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">${routeBtn}${closeBtn}</div>
+        `;
+      }
+    }
+  }
+
+  window.addEventListener("beforeunload", (e) => {
+    if (ghSyncState.activeCount > 0) {
+      e.preventDefault();
+      e.returnValue = "A GitHub upload/sync is still in progress. Leaving now may cancel it.";
+      return e.returnValue;
+    }
+  });
 
   function getGhSyncConfig() {
     try {
@@ -3405,7 +3539,7 @@
     return `pdfs/${safePrefix}_${safeOrig}`;
   }
 
-  async function ghApiFetch(cfg, method, path, bodyObj = null) {
+  async function ghApiFetch(cfg, method, path, bodyObj = null, timeoutMs = GH_REQUEST_TIMEOUT_MS) {
     const cleanToken = String(cfg.token || "").replace(/\s+/g, "");
     const headers = {
       "Accept": "application/vnd.github+json",
@@ -3416,11 +3550,26 @@
     const cleanPath = String(path || "").replace(/^\/+/, "");
     const baseUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
     const url = cleanPath ? `${baseUrl}/${cleanPath}` : baseUrl;
-    const res = await fetch(url, {
-      method,
-      headers,
-      body: bodyObj ? JSON.stringify(bodyObj) : undefined
-    });
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    let res;
+    try {
+      res = await fetch(url, {
+        method,
+        headers,
+        body: bodyObj ? JSON.stringify(bodyObj) : undefined,
+        signal: controller.signal
+      });
+    } catch (err) {
+      if (err?.name === "AbortError") {
+        throw new Error(`GitHub request timed out after ${Math.round(timeoutMs / 1000)}s. Please check your connection and try again.`);
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+
     const text = await res.text();
     let json = {};
     try { json = text ? JSON.parse(text) : {}; } catch (_) {}
@@ -3433,9 +3582,13 @@
   }
 
   async function ghPutRepoFile(cfg, repoPath, base64Content, commitMsg) {
+    const approxBytes = Math.ceil((String(base64Content || "").length * 3) / 4);
+    if (approxBytes > GH_MAX_FILE_BYTES) {
+      throw new Error(`"${repoPath}" exceeds the 20 MB GitHub sync limit (${formatFileSize(approxBytes)}). Use a Google Drive link instead.`);
+    }
     let existingSha = null;
     try {
-      const info = await ghApiFetch(cfg, "GET", `contents/${encodeRepoPath(repoPath)}?ref=${encodeURIComponent(cfg.branch)}`);
+      const info = await ghApiFetch(cfg, "GET", `contents/${encodeRepoPath(repoPath)}?ref=${encodeURIComponent(cfg.branch)}`, null, 30000);
       existingSha = info?.sha || null;
     } catch (err) {
       if (err.status !== 404) throw err;
@@ -3446,7 +3599,7 @@
       branch: cfg.branch
     };
     if (existingSha) payload.sha = existingSha;
-    return ghApiFetch(cfg, "PUT", `contents/${encodeRepoPath(repoPath)}`, payload);
+    return ghApiFetch(cfg, "PUT", `contents/${encodeRepoPath(repoPath)}`, payload, GH_REQUEST_TIMEOUT_MS);
   }
 
   async function pushDataJsSnapshot(cfg, commitMsg) {
@@ -3457,40 +3610,72 @@
     return payload.dataVersion;
   }
 
-  function enqueueGhSync(taskFn) {
-    ghSyncQueue = ghSyncQueue.then(taskFn, taskFn);
+  function enqueueGhSync(label, taskFn, { actionRoute = "" } = {}) {
+    clearTimeout(ghSyncState.hideTimer);
+    ghSyncState.activeCount += 1;
+    ghSyncState.phase = "syncing";
+    ghSyncState.label = label || "Syncing to GitHub...";
+    ghSyncState.detail = "";
+    if (actionRoute) ghSyncState.actionRoute = actionRoute;
+    updateGhSyncStatusUi();
+
+    const run = async () => {
+      try {
+        await taskFn();
+        if (ghSyncState.activeCount <= 1) {
+          ghSyncState.phase = "success";
+          ghSyncState.detail = "Synced to GitHub! Live for everyone in ~30s.";
+          ghSyncState.hideTimer = setTimeout(() => {
+            if (ghSyncState.activeCount === 0 && ghSyncState.phase === "success") {
+              ghSyncState.phase = "idle";
+              ghSyncState.actionRoute = "";
+              updateGhSyncStatusUi();
+            }
+          }, 10000);
+        }
+      } catch (err) {
+        const msg = err?.message || "Unknown GitHub sync error";
+        ghSyncState.phase = "error";
+        ghSyncState.detail = `GitHub sync failed: ${msg}`;
+        window.UI.Toast.error(ghSyncState.detail);
+      } finally {
+        ghSyncState.activeCount = Math.max(0, ghSyncState.activeCount - 1);
+        updateGhSyncStatusUi();
+      }
+    };
+    ghSyncQueue = ghSyncQueue.then(run, run);
     return ghSyncQueue;
   }
 
-  function maybeSyncDataOnlyToGitHub(commitMsg) {
+  function maybeSyncDataOnlyToGitHub(commitMsg, opts = {}) {
     if (!isCR() || !isGhAutoSyncReady()) return;
     const cfg = getGhSyncConfig();
-    enqueueGhSync(async () => {
-      try {
-        await pushDataJsSnapshot(cfg, commitMsg);
-        window.UI.Toast.success("Synced to GitHub! Live for everyone in ~30s.");
-      } catch (err) {
-        window.UI.Toast.error(`GitHub sync failed: ${err.message}`);
-      }
-    });
+    enqueueGhSync(`Syncing ${commitMsg || "portal data"} to GitHub`, async () => {
+      await pushDataJsSnapshot(cfg, commitMsg);
+      window.UI.Toast.success("Synced to GitHub! Live for everyone in ~30s.");
+    }, opts);
   }
 
-  function maybeSyncFileAndDataToGitHub({ file, prefix, commitMsg, onRepoPath }) {
+  function maybeSyncFileAndDataToGitHub({ file, prefix, commitMsg, onRepoPath, actionRoute = "" }) {
     if (!isCR() || !isGhAutoSyncReady() || !file) return;
+    const sizeErr = validateGhUploadFile(file);
+    if (sizeErr) {
+      ghSyncState.phase = "error";
+      ghSyncState.detail = sizeErr;
+      updateGhSyncStatusUi();
+      window.UI.Toast.error(sizeErr);
+      return;
+    }
     const cfg = getGhSyncConfig();
-    enqueueGhSync(async () => {
-      try {
-        const repoPath = makeRepoPdfPath(file, prefix);
-        const b64 = await fileToBase64(file);
-        await ghPutRepoFile(cfg, repoPath, b64, `Upload ${repoPath}`);
-        if (typeof onRepoPath === "function") onRepoPath(repoPath);
-        await pushDataJsSnapshot(cfg, commitMsg || `Update data.js (${repoPath})`);
-        window.UI.Toast.success("Uploaded to GitHub! Anyone can view it in ~30s.");
-        renderCurrentScreen();
-      } catch (err) {
-        window.UI.Toast.error(`GitHub upload failed: ${err.message}`);
-      }
-    });
+    enqueueGhSync(`Uploading ${file.name} to GitHub`, async () => {
+      const repoPath = makeRepoPdfPath(file, prefix);
+      const b64 = await fileToBase64(file);
+      await ghPutRepoFile(cfg, repoPath, b64, `Upload ${repoPath}`);
+      if (typeof onRepoPath === "function") onRepoPath(repoPath);
+      await pushDataJsSnapshot(cfg, commitMsg || `Update data.js (${repoPath})`);
+      window.UI.Toast.success(`Uploaded "${file.name}" to GitHub! Anyone can view it in ~30s.`);
+      if (!document.querySelector(".ui-modal-backdrop")) renderCurrentScreen();
+    }, { actionRoute });
   }
 
   function openGitHubSyncModal() {
@@ -3632,17 +3817,21 @@
   }
 
   async function syncLiveDataFromGitHub() {
-    if (!navigator.onLine) return;
+    if (!navigator.onLine || ghSyncState.activeCount > 0) return;
     const cfg = getGhSyncConfig();
     const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(cfg.branch)}/data.js?t=${Date.now()}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      const res = await fetch(rawUrl, { cache: "no-store" });
+      const res = await fetch(rawUrl, { cache: "no-store", signal: controller.signal });
       if (!res.ok) return;
       const text = await res.text();
       const jsonText = text.replace(/^\s*window\.LNCT_DATA\s*=\s*/, "").replace(/;\s*$/, "");
       const parsed = JSON.parse(jsonText);
-      applyRemoteDataSnapshot(parsed, { onlyIfNewer: true });
-    } catch (_) {}
+      if (ghSyncState.activeCount === 0) applyRemoteDataSnapshot(parsed, { onlyIfNewer: true });
+    } catch (_) {} finally {
+      clearTimeout(timer);
+    }
   }
 
   function exportFile(content, name, mime) {
@@ -4113,6 +4302,18 @@
         } catch (_) {
           window.UI.Toast.info("Reminder ready to share");
         }
+      } else if (action === "dismiss-gh-banner") {
+        clearTimeout(ghSyncState.hideTimer);
+        if (ghSyncState.activeCount === 0) {
+          ghSyncState.phase = "idle";
+          ghSyncState.actionRoute = "";
+          updateGhSyncStatusUi();
+        }
+      } else if (action === "go-gh-banner-route") {
+        const target = ghSyncState.actionRoute || "assignments";
+        ghSyncState.actionRoute = "";
+        updateGhSyncStatusUi();
+        navigate(target);
       } else if (action === "open-gh-sync") {
         openGitHubSyncModal();
       } else if (action === "gh-sync-now") {
@@ -4159,6 +4360,12 @@
         }
         const file = pracUpload.files?.[0];
         if (!file) return;
+        const sizeErr = validateGhUploadFile(file);
+        if (sizeErr && isCR() && isGhAutoSyncReady()) {
+          pracUpload.value = "";
+          window.UI.Toast.error(sizeErr);
+          return;
+        }
         const pracId = pracUpload.dataset.pracUpload;
         const blobKey = `prac-${pracId}`;
         try {
