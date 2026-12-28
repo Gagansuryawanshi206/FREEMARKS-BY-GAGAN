@@ -1,5 +1,5 @@
 window.LNCT_DATA = {
-  "dataVersion": "2026-12-28T08:31:07.003Z",
+  "dataVersion": "2026-12-28T08:34:05.095Z",
   "meta": {
     "title": "FreeMarks",
     "author": "by Gagan.S",
@@ -180,52 +180,16 @@ window.LNCT_DATA = {
   ],
   "assignments": [
     {
-      "id": "asg-1798446649390",
+      "id": "asg-1798446833046",
       "subjectCode": "CY201",
       "unit": "Assignment 1",
       "title": "",
       "description": "",
       "dueDate": "2027-01-02T10:00",
       "marks": 10,
-      "pdfUrl": "pdfs/CY201_asg-1798446649390_RGPV_Previous_Old_Year_Question_Paper_CS-304_Digital_Systems_B.Tech._CS.com.pdf",
-      "pdfName": "RGPV Previous_Old Year Question Paper (CS-304) Digital Systems (B.Tech.) 👉 CS.com.pdf",
-      "createdAt": "2026-12-28T08:30:49.427Z"
-    },
-    {
-      "id": "asg-1798306465784",
-      "subjectCode": "CY201",
-      "unit": "Assignment 1",
-      "title": "",
-      "description": "",
-      "dueDate": "2026-12-31T10:00",
-      "marks": 10,
-      "pdfUrl": "",
-      "pdfName": "RGPV Previous_Old Year Question Paper (CS-304) Digital Systems (B.Tech.) 👉 CS.com.pdf",
-      "createdAt": "2026-12-26T17:34:25.879Z"
-    },
-    {
-      "id": "asg-1798305761967",
-      "subjectCode": "CY201",
-      "unit": "Assignment 1",
-      "title": "",
-      "description": "",
-      "dueDate": "2026-12-31T10:00",
-      "marks": 10,
-      "pdfUrl": "",
-      "pdfName": "RGPV Previous_Old Year Question Paper (CS-304) Digital Systems (B.Tech.) 👉 CS.com.pdf",
-      "createdAt": "2026-12-26T17:22:42.036Z"
-    },
-    {
-      "id": "asg-1798305225004",
-      "subjectCode": "CY201",
-      "unit": "Assignment 1",
-      "title": "",
-      "description": "",
-      "dueDate": "2026-12-31T10:00",
-      "marks": 10,
-      "pdfUrl": "",
+      "pdfUrl": "pdfs/CY201_asg-1798446833046_RGPV_Previous_Old_Year_Question_Paper_CS-303_Data_Structures_B.Tech._CS.com.pdf",
       "pdfName": "RGPV Previous_Old Year Question Paper (CS-303) Data Structures (B.Tech.) 👉 CS.com.pdf",
-      "createdAt": "2026-12-26T17:13:45.075Z"
+      "createdAt": "2026-12-28T08:33:53.076Z"
     },
     {
       "id": "asg-1798304416584",
