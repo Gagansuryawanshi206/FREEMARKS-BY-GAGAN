@@ -1,5 +1,5 @@
 window.LNCT_DATA = {
-  "dataVersion": "2026-12-28T08:34:05.095Z",
+  "dataVersion": "2026-12-28T08:35:18.544Z",
   "meta": {
     "title": "FreeMarks",
     "author": "by Gagan.S",
@@ -179,18 +179,6 @@ window.LNCT_DATA = {
     }
   ],
   "assignments": [
-    {
-      "id": "asg-1798446833046",
-      "subjectCode": "CY201",
-      "unit": "Assignment 1",
-      "title": "",
-      "description": "",
-      "dueDate": "2027-01-02T10:00",
-      "marks": 10,
-      "pdfUrl": "pdfs/CY201_asg-1798446833046_RGPV_Previous_Old_Year_Question_Paper_CS-303_Data_Structures_B.Tech._CS.com.pdf",
-      "pdfName": "RGPV Previous_Old Year Question Paper (CS-303) Data Structures (B.Tech.) 👉 CS.com.pdf",
-      "createdAt": "2026-12-28T08:33:53.076Z"
-    },
     {
       "id": "asg-1798304416584",
       "subjectCode": "CY302",
@@ -448,6 +436,46 @@ window.LNCT_DATA = {
     "blockedUsers": []
   },
   "sharedSubmissions": [
+    {
+      "id": "sub-1798446905487",
+      "ownerId": "me",
+      "subjectCode": "CY301",
+      "semester": "3",
+      "assignmentId": "",
+      "category": "solved",
+      "title": "RGPV Previous Old Year Question Paper (CS 305) Object Oriented Programming and Methodology (OOPM) (B.Tech.) 👉 CS.com",
+      "description": "",
+      "uploaderName": "Admin",
+      "rollNo": "",
+      "uploadedAt": "2026-12-28T08:35:05.518Z",
+      "fileName": "RGPV Previous_Old Year Question Paper (CS-305) Object Oriented Programming and Methodology (OOPM) (B.Tech.) 👉 CS.com.pdf",
+      "fileType": "pdf",
+      "fileSize": "13.70 MB",
+      "fileUrl": "pdfs/CY301_sub-1798446905487_RGPV_Previous_Old_Year_Question_Paper_CS-305_Object_Oriented_Programming_and_Methodology_OOPM_B.Tech._CS.com.pdf",
+      "visibility": "public",
+      "helpfulCount": 0,
+      "comments": []
+    },
+    {
+      "id": "sub-1798446872149",
+      "ownerId": "me",
+      "subjectCode": "CY301",
+      "semester": "3",
+      "assignmentId": "",
+      "category": "solved",
+      "title": "RGPV Previous Old Year Question Paper (CS 303) Data Structures (B.Tech.) 👉 CS.com",
+      "description": "",
+      "uploaderName": "Admin",
+      "rollNo": "",
+      "uploadedAt": "2026-12-28T08:34:32.179Z",
+      "fileName": "RGPV Previous_Old Year Question Paper (CS-303) Data Structures (B.Tech.) 👉 CS.com.pdf",
+      "fileType": "pdf",
+      "fileSize": "11.67 MB",
+      "fileUrl": "pdfs/CY301_sub-1798446872149_RGPV_Previous_Old_Year_Question_Paper_CS-303_Data_Structures_B.Tech._CS.com.pdf",
+      "visibility": "public",
+      "helpfulCount": 0,
+      "comments": []
+    },
     {
       "id": "sub-1798220167776",
       "ownerId": "me",
