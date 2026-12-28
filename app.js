@@ -515,6 +515,56 @@
     });
   }
 
+  function upsertCrFeedEntry({ sourceId, subjectCode, assignmentId = "", category = "paper", title, description = "", file = null, fileUrl = "", fileName = "", fileBlobKey = null }) {
+    const feedId = `cr-${sourceId}`;
+    const cleanUrl = String(fileUrl || "").trim();
+    const hasResource = Boolean(file || fileBlobKey || cleanUrl);
+    const existing = state.sharedSubmissions.find((s) => s.id === feedId);
+
+    if (!hasResource) {
+      if (existing) {
+        state.sharedSubmissions = state.sharedSubmissions.filter((s) => s.id !== feedId);
+        saveSharedSubmissions();
+      }
+      return;
+    }
+
+    const resolvedName = file?.name || fileName || existing?.fileName || cleanUrl.split("/").pop()?.split("?")[0] || `${sourceId}.pdf`;
+    const resolvedType = detectFileType(resolvedName, cleanUrl);
+    const resolvedSize = file
+      ? formatFileSize(file.size)
+      : (cleanUrl ? (resolvedType === "drive" ? "Google Drive" : "PDF") : (existing?.fileSize || "PDF"));
+
+    const entry = {
+      id: feedId,
+      ownerId: "me",
+      subjectCode,
+      semester: getSubjectSemester(subjectCode),
+      assignmentId,
+      category,
+      title,
+      description,
+      uploaderName: existing?.uploaderName || currentUserName(),
+      rollNo: existing?.rollNo || state.user?.rollNo || "Admin",
+      uploadedAt: file ? new Date().toISOString() : (existing?.uploadedAt || new Date().toISOString()),
+      fileName: resolvedName,
+      fileType: resolvedType,
+      fileSize: resolvedSize,
+      fileUrl: file ? "" : cleanUrl,
+      fileBlobKey: fileBlobKey || existing?.fileBlobKey || null,
+      visibility: "public",
+      helpfulCount: existing?.helpfulCount || 0,
+      comments: existing?.comments || []
+    };
+
+    if (existing) {
+      state.sharedSubmissions = state.sharedSubmissions.map((s) => (s.id === feedId ? entry : s));
+    } else {
+      state.sharedSubmissions.unshift(entry);
+    }
+    saveSharedSubmissions();
+  }
+
   function getDueMeta(assignment) {
     const isCompleted = state.submittedIds.has(assignment.id);
     const now = new Date();
@@ -3166,7 +3216,7 @@
         description: editItem?.description || "",
         dueDate: `${modal.element.querySelector("#crDueDate").value.slice(0, 10)}T10:00`,
         marks: editItem?.marks || 10,
-        pdfUrl,
+        pdfUrl: selectedFile ? "" : pdfUrl,
         pdfName,
         pdfBlobKey,
         createdAt: editItem?.createdAt || new Date().toISOString()
@@ -3175,9 +3225,23 @@
       if (editItem) state.assignments = state.assignments.map((x) => (x.id === id ? record : x));
       else state.assignments.unshift(record);
       saveAssignments();
+      upsertCrFeedEntry({
+        sourceId: id,
+        subjectCode: record.subjectCode,
+        assignmentId: id,
+        category: "paper",
+        title: `${record.unit}${record.title ? ` — ${record.title}` : ""}`,
+        description: record.dueDate ? `Due ${record.dueDate.slice(0, 10)}` : "",
+        file: selectedFile,
+        fileUrl: record.pdfUrl,
+        fileName: record.pdfName,
+        fileBlobKey: record.pdfBlobKey
+      });
       if (state.route === "cr") state.crTab = "assignments";
       modal.close();
-      const whereMsg = `${record.subjectCode} ${record.unit} saved in Assignments tab`;
+      const whereMsg = (selectedFile || record.pdfUrl || record.pdfBlobKey)
+        ? `${record.subjectCode} ${record.unit} published to Dashboard & Assignments`
+        : `${record.subjectCode} ${record.unit} saved in Assignments tab`;
       if (isCR() && isGhAutoSyncReady()) {
         if (selectedFile) {
           window.UI.Toast.info(`${whereMsg} — uploading PDF to GitHub...`);
@@ -3189,6 +3253,8 @@
             onRepoPath: (repoPath) => {
               state.assignments = state.assignments.map((x) => (x.id === id ? { ...x, pdfUrl: repoPath } : x));
               saveAssignments();
+              state.sharedSubmissions = state.sharedSubmissions.map((s) => (s.id === `cr-${id}` ? { ...s, fileUrl: repoPath } : s));
+              saveSharedSubmissions();
             }
           });
         } else {
@@ -3278,7 +3344,7 @@
         title: modal.element.querySelector("#pracTitle").value.trim(),
         aim: modal.element.querySelector("#pracAim").value.trim(),
         done: editItem ? (editItem.done || hasPdf) : hasPdf,
-        pdfUrl,
+        pdfUrl: selectedFile ? "" : pdfUrl,
         pdfName,
         pdfBlobKey,
         completedDate: hasPdf ? (editItem?.completedDate || new Date().toISOString().slice(0, 10)) : ""
@@ -3286,6 +3352,18 @@
       if (editItem) state.practicals = state.practicals.map((p) => (p.id === id ? record : p));
       else state.practicals.unshift(record);
       savePracticals();
+      upsertCrFeedEntry({
+        sourceId: id,
+        subjectCode: record.subjectCode,
+        assignmentId: "",
+        category: "practical",
+        title: `${record.number}${record.title ? ` — ${record.title}` : ""}`,
+        description: record.aim || "",
+        file: selectedFile,
+        fileUrl: record.pdfUrl,
+        fileName: record.pdfName,
+        fileBlobKey: record.pdfBlobKey
+      });
       modal.close();
       if (isCR() && isGhAutoSyncReady()) {
         if (selectedFile) {
@@ -3297,6 +3375,8 @@
             onRepoPath: (repoPath) => {
               state.practicals = state.practicals.map((p) => (p.id === id ? { ...p, pdfUrl: repoPath } : p));
               savePracticals();
+              state.sharedSubmissions = state.sharedSubmissions.map((s) => (s.id === `cr-${id}` ? { ...s, fileUrl: repoPath } : s));
+              saveSharedSubmissions();
             }
           });
         } else {
@@ -4237,7 +4317,9 @@
           const prac = state.practicals.find((p) => p.id === pId);
           if (prac?.pdfBlobKey) await deletePdfBlob(prac.pdfBlobKey);
           state.practicals = state.practicals.filter((p) => p.id !== pId);
+          state.sharedSubmissions = state.sharedSubmissions.filter((s) => s.id !== `cr-${pId}`);
           savePracticals();
+          saveSharedSubmissions();
           window.UI.Toast.success("Practical deleted");
           renderCurrentScreen();
           maybeDeleteFilesAndSyncDataToGitHub([prac?.pdfUrl], `Delete practical ${prac?.subjectCode || ""} ${prac?.number || pId}`.trim());
@@ -4454,6 +4536,20 @@
           p.id === pracId ? { ...p, done: true, pdfBlobKey: blobKey, pdfName: file.name, completedDate: new Date().toISOString().slice(0, 10) } : p
         );
         savePracticals();
+        const targetPrac = state.practicals.find((p) => p.id === pracId);
+        if (isCR() && targetPrac) {
+          upsertCrFeedEntry({
+            sourceId: pracId,
+            subjectCode: targetPrac.subjectCode,
+            assignmentId: "",
+            category: "practical",
+            title: `${targetPrac.number}${targetPrac.title ? ` — ${targetPrac.title}` : ""}`,
+            description: targetPrac.aim || "",
+            file,
+            fileName: file.name,
+            fileBlobKey: blobKey
+          });
+        }
         if (isCR() && isGhAutoSyncReady()) {
           window.UI.Toast.info(`Saved "${file.name}" locally — uploading to GitHub...`);
           maybeSyncFileAndDataToGitHub({
@@ -4465,6 +4561,10 @@
                 p.id === pracId ? { ...p, pdfUrl: repoPath } : p
               );
               savePracticals();
+              state.sharedSubmissions = state.sharedSubmissions.map((s) =>
+                s.id === `cr-${pracId}` ? { ...s, fileUrl: repoPath } : s
+              );
+              saveSharedSubmissions();
             }
           });
         } else if (isCR()) {
