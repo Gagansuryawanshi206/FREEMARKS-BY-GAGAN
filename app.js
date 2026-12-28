@@ -2748,8 +2748,15 @@
           window.UI.Toast.info("Saved locally — syncing to GitHub...");
           maybeSyncDataOnlyToGitHub(`Add shared link: ${newSub.title}`);
         }
+      } else if (isCR()) {
+        const msg = "Saved locally only — connect GitHub Sync to publish for everyone.";
+        window.UI.Toast.info(msg);
+        showLocalOnlyBanner(msg);
       } else {
-        window.UI.Toast.success("Published! Classmates can now view it.");
+        const msg = selectedFile
+          ? "Saved in this browser only — paste a Google Drive link or ask Admin to publish for everyone."
+          : "Saved in this browser only — ask Admin to sync if you want everyone to see this link.";
+        window.UI.Toast.info(msg);
       }
 
       if (state.route === "home" || state.route === "assignments") {
@@ -3170,7 +3177,7 @@
       saveAssignments();
       if (state.route === "cr") state.crTab = "assignments";
       modal.close();
-      const whereMsg = `${record.subjectCode} ${record.unit} saved under the Assignments tab`;
+      const whereMsg = `${record.subjectCode} ${record.unit} saved in Assignments tab`;
       if (isCR() && isGhAutoSyncReady()) {
         if (selectedFile) {
           window.UI.Toast.info(`${whereMsg} — uploading PDF to GitHub...`);
@@ -3191,7 +3198,9 @@
           });
         }
       } else {
-        window.UI.Toast.success(whereMsg);
+        const localMsg = `${whereMsg} (saved locally only — connect GitHub Sync to publish for everyone).`;
+        window.UI.Toast.info(localMsg);
+        showLocalOnlyBanner(localMsg, { actionRoute: state.route === "assignments" ? "" : "assignments" });
       }
       renderCurrentScreen();
     });
@@ -3293,8 +3302,12 @@
         } else {
           maybeSyncDataOnlyToGitHub(`${editItem ? "Update" : "Add"} practical ${record.subjectCode} ${record.number}`);
         }
+      } else if (isCR()) {
+        const msg = "Saved locally only — connect GitHub Sync to publish for everyone.";
+        window.UI.Toast.info(msg);
+        showLocalOnlyBanner(msg);
       } else {
-        window.UI.Toast.success("Practical saved");
+        window.UI.Toast.info("Saved in this browser only.");
       }
       renderCurrentScreen();
     });
@@ -3424,6 +3437,9 @@
       } else if (phase === "error") {
         pill.className = "gh-sync-pill is-error";
         pill.innerHTML = `${window.UI.icon("alert-circle", { size: 14 })}<span class="gh-sync-pill-text">Sync error</span>`;
+      } else if (phase === "info") {
+        pill.className = "gh-sync-pill is-info";
+        pill.innerHTML = `${window.UI.icon("info", { size: 14 })}<span class="gh-sync-pill-text">Local only</span>`;
       }
     }
 
@@ -3432,12 +3448,15 @@
         banner.className = "gh-sync-banner hidden";
         banner.innerHTML = "";
       } else {
-        const iconName = phase === "syncing" ? "upload-cloud" : phase === "success" ? "check-circle-2" : "alert-circle";
+        const iconName = phase === "syncing" ? "upload-cloud" : phase === "success" ? "check-circle-2" : phase === "info" ? "info" : "alert-circle";
         const msg = phase === "syncing"
           ? `${st.label || "Syncing changes to GitHub..."} — please keep this tab open until complete.`
           : st.detail || (phase === "success" ? "Synced to GitHub! Live for everyone in ~30s." : "GitHub sync failed.");
         const routeBtn = phase !== "error" && st.actionRoute === "assignments" && state.route !== "assignments"
           ? `<button type="button" data-action="go-gh-banner-route" class="ui-btn ui-btn-secondary ui-btn-sm">View in Assignments</button>`
+          : "";
+        const connectBtn = phase === "info" && isCR() && !isGhAutoSyncReady()
+          ? `<button type="button" data-action="open-gh-sync" class="ui-btn ui-btn-primary ui-btn-sm">Connect GitHub Sync</button>`
           : "";
         const closeBtn = phase !== "syncing"
           ? `<button type="button" data-action="dismiss-gh-banner" class="ui-btn ui-btn-ghost ui-btn-sm" aria-label="Dismiss status">${window.UI.icon("x", { size: 14 })}</button>`
@@ -3448,10 +3467,19 @@
             ${window.UI.icon(iconName, { size: 16, className: phase === "syncing" ? "gh-sync-spin" : "" })}
             <span class="min-w-0" style="word-break:break-word;">${esc(msg)}</span>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">${routeBtn}${closeBtn}</div>
+          <div class="flex items-center gap-1.5 shrink-0">${routeBtn}${connectBtn}${closeBtn}</div>
         `;
       }
     }
+  }
+
+  function showLocalOnlyBanner(detail, { actionRoute = "" } = {}) {
+    clearTimeout(ghSyncState.hideTimer);
+    if (ghSyncState.activeCount > 0) return;
+    ghSyncState.phase = "info";
+    ghSyncState.detail = detail || "Saved locally only — connect GitHub Sync to publish for everyone.";
+    ghSyncState.actionRoute = actionRoute;
+    updateGhSyncStatusUi();
   }
 
   window.addEventListener("beforeunload", (e) => {
@@ -3575,6 +3603,75 @@
     };
     if (existingSha) payload.sha = existingSha;
     return ghApiFetch(cfg, "PUT", `contents/${encodeRepoPath(repoPath)}`, payload, GH_REQUEST_TIMEOUT_MS);
+  }
+
+  function normalizeRepoPdfPath(rawUrl) {
+    const clean = String(rawUrl || "").trim().replace(/^\/+/, "");
+    if (!clean || /^https?:\/\//i.test(clean) || /^blob:/i.test(clean) || /^data:/i.test(clean)) return "";
+    return clean.startsWith("pdfs/") ? clean : "";
+  }
+
+  function isPdfPathStillReferenced(rawUrl) {
+    const target = normalizeRepoPdfPath(rawUrl);
+    if (!target) return false;
+    return (
+      state.assignments.some((a) => normalizeRepoPdfPath(a.pdfUrl) === target) ||
+      state.practicals.some((p) => normalizeRepoPdfPath(p.pdfUrl) === target) ||
+      state.sharedSubmissions.some((s) => normalizeRepoPdfPath(s.fileUrl) === target)
+    );
+  }
+
+  async function ghDeleteRepoFile(cfg, repoPath, commitMsg) {
+    const cleanPath = normalizeRepoPdfPath(repoPath);
+    if (!cleanPath) return { deleted: false, reason: "invalid_path" };
+    let info = null;
+    try {
+      info = await ghApiFetch(cfg, "GET", `contents/${encodeRepoPath(cleanPath)}?ref=${encodeURIComponent(cfg.branch)}`, null, 30000);
+    } catch (err) {
+      if (err.status === 404) return { deleted: false, reason: "not_found" };
+      throw err;
+    }
+    if (!info?.sha) return { deleted: false, reason: "missing_sha" };
+    try {
+      await ghApiFetch(cfg, "DELETE", `contents/${encodeRepoPath(cleanPath)}`, {
+        message: commitMsg || `Delete ${cleanPath}`,
+        sha: info.sha,
+        branch: cfg.branch
+      }, 30000);
+      return { deleted: true, path: cleanPath };
+    } catch (err) {
+      if (err.status === 404) return { deleted: false, reason: "not_found" };
+      throw err;
+    }
+  }
+
+  function maybeDeleteFilesAndSyncDataToGitHub(candidateUrls, commitMsg) {
+    const pathsToDelete = [...new Set(
+      (candidateUrls || [])
+        .map(normalizeRepoPdfPath)
+        .filter((p) => p && !isPdfPathStillReferenced(p))
+    )];
+    if (!isCR() || !isGhAutoSyncReady()) {
+      if (isCR()) {
+        const msg = "Deleted locally only — connect GitHub Sync to remove from GitHub & update everyone.";
+        window.UI.Toast.info(msg);
+        showLocalOnlyBanner(msg);
+      }
+      return;
+    }
+    const cfg = getGhSyncConfig();
+    enqueueGhSync(pathsToDelete.length ? `Removing ${pathsToDelete.length} PDF${pathsToDelete.length === 1 ? "" : "s"} & updating GitHub` : `Updating data.js on GitHub`, async () => {
+      let deletedCount = 0;
+      for (const p of pathsToDelete) {
+        const res = await ghDeleteRepoFile(cfg, p, `Delete ${p}`);
+        if (res?.deleted) deletedCount += 1;
+      }
+      await pushDataJsSnapshot(cfg, commitMsg);
+      const doneMsg = deletedCount > 0
+        ? `Deleted ${deletedCount} PDF${deletedCount === 1 ? "" : "s"} & updated data.js on GitHub!`
+        : "Updated data.js on GitHub! Live for everyone in ~30s.";
+      window.UI.Toast.success(doneMsg);
+    });
   }
 
   async function pushDataJsSnapshot(cfg, commitMsg) {
@@ -4137,11 +4234,13 @@
       if (delPracBtn) {
         if (confirm("Delete this practical record?")) {
           const pId = delPracBtn.dataset.delPrac;
+          const prac = state.practicals.find((p) => p.id === pId);
+          if (prac?.pdfBlobKey) await deletePdfBlob(prac.pdfBlobKey);
           state.practicals = state.practicals.filter((p) => p.id !== pId);
           savePracticals();
           window.UI.Toast.success("Practical deleted");
           renderCurrentScreen();
-          maybeSyncDataOnlyToGitHub(`Delete practical ${pId}`);
+          maybeDeleteFilesAndSyncDataToGitHub([prac?.pdfUrl], `Delete practical ${prac?.subjectCode || ""} ${prac?.number || pId}`.trim());
         }
         return;
       }
@@ -4202,12 +4301,13 @@
       else if (action === "delete-submission") {
         const sub = state.sharedSubmissions.find((s) => s.id === id);
         if (sub && confirm(`Delete "${sub.title}"?`)) {
+          const candidateUrl = sub.fileUrl;
           if (sub.fileBlobKey) await deletePdfBlob(sub.fileBlobKey);
           state.sharedSubmissions = state.sharedSubmissions.filter((s) => s.id !== id);
           saveSharedSubmissions();
           window.UI.Toast.success("Upload deleted");
           renderCurrentScreen();
-          maybeSyncDataOnlyToGitHub(`Delete upload ${sub.title}`);
+          maybeDeleteFilesAndSyncDataToGitHub([candidateUrl], `Delete upload ${sub.title}`);
         }
       } else if (action === "view-pdf") await openPdfModal(id);
       else if (action === "download-pdf") {
@@ -4224,8 +4324,9 @@
       } else if (action === "delete-assignment") {
         const a = state.assignments.find((x) => x.id === id);
         if (a && confirm(`Delete "${a.unit} ${a.title}"?`)) {
-          if (a.pdfBlobKey) await deletePdfBlob(a.pdfBlobKey);
           const linkedSubs = state.sharedSubmissions.filter((s) => s.assignmentId === id);
+          const candidateUrls = [a.pdfUrl, ...linkedSubs.map((s) => s.fileUrl)];
+          if (a.pdfBlobKey) await deletePdfBlob(a.pdfBlobKey);
           for (const sub of linkedSubs) {
             if (sub.fileBlobKey) await deletePdfBlob(sub.fileBlobKey);
           }
@@ -4237,7 +4338,7 @@
           saveSubmitted();
           window.UI.Toast.success("Assignment deleted");
           renderCurrentScreen();
-          maybeSyncDataOnlyToGitHub(`Delete assignment ${a.subjectCode} ${a.unit}`);
+          maybeDeleteFilesAndSyncDataToGitHub(candidateUrls, `Delete assignment ${a.subjectCode} ${a.unit}`);
         }
       } else if (action === "open-add-practical") openPracticalFormModal();
       else if (action === "edit-practical") {
@@ -4366,8 +4467,12 @@
               savePracticals();
             }
           });
+        } else if (isCR()) {
+          const msg = `Saved "${file.name}" locally only — connect GitHub Sync to publish for everyone.`;
+          window.UI.Toast.info(msg);
+          showLocalOnlyBanner(msg);
         } else {
-          window.UI.Toast.success(`Uploaded "${file.name}"`);
+          window.UI.Toast.info(`Saved "${file.name}" in this browser only.`);
         }
         renderCurrentScreen();
       }
