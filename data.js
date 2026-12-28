@@ -1,5 +1,5 @@
 window.LNCT_DATA = {
-  "dataVersion": "2026-12-28T08:35:18.544Z",
+  "dataVersion": "2026-12-28T08:56:20.872Z",
   "meta": {
     "title": "FreeMarks",
     "author": "by Gagan.S",
@@ -179,6 +179,18 @@ window.LNCT_DATA = {
     }
   ],
   "assignments": [
+    {
+      "id": "asg-1798448178256",
+      "subjectCode": "CY302",
+      "unit": "Assignment 1",
+      "title": "",
+      "description": "",
+      "dueDate": "2027-01-02T10:00",
+      "marks": 10,
+      "pdfUrl": "pdfs/CY302_asg-1798448178256_B-20_Atten._report_st_15_May-2026.pdf",
+      "pdfName": "B-20 Atten. report st  15 May-2026.pdf",
+      "createdAt": "2026-12-28T08:56:18.280Z"
+    },
     {
       "id": "asg-1798304416584",
       "subjectCode": "CY302",
@@ -436,6 +448,46 @@ window.LNCT_DATA = {
     "blockedUsers": []
   },
   "sharedSubmissions": [
+    {
+      "id": "sub-1798447012724",
+      "ownerId": "me",
+      "subjectCode": "CY301",
+      "semester": "3",
+      "assignmentId": "",
+      "category": "solved",
+      "title": "RGPV Previous Old Year Question Paper (CS 305) Object Oriented Programming and Methodology (OOPM) (B.Tech.) 👉 CS.com",
+      "description": "",
+      "uploaderName": "22",
+      "rollNo": "2",
+      "uploadedAt": "2026-12-28T08:36:52.769Z",
+      "fileName": "RGPV Previous_Old Year Question Paper (CS-305) Object Oriented Programming and Methodology (OOPM) (B.Tech.) 👉 CS.com.pdf",
+      "fileType": "pdf",
+      "fileSize": "25.49 MB",
+      "fileUrl": "",
+      "visibility": "public",
+      "helpfulCount": 0,
+      "comments": []
+    },
+    {
+      "id": "sub-1798446993511",
+      "ownerId": "me",
+      "subjectCode": "CY301",
+      "semester": "3",
+      "assignmentId": "",
+      "category": "solved",
+      "title": "RGPV Previous Old Year Question Paper (CS 305) Object Oriented Programming and Methodology (OOPM) (B.Tech.) 👉 CS.com",
+      "description": "",
+      "uploaderName": "22",
+      "rollNo": "2",
+      "uploadedAt": "2026-12-28T08:36:33.525Z",
+      "fileName": "RGPV Previous_Old Year Question Paper (CS-305) Object Oriented Programming and Methodology (OOPM) (B.Tech.) 👉 CS.com.pdf",
+      "fileType": "pdf",
+      "fileSize": "13.70 MB",
+      "fileUrl": "",
+      "visibility": "public",
+      "helpfulCount": 0,
+      "comments": []
+    },
     {
       "id": "sub-1798446905487",
       "ownerId": "me",
